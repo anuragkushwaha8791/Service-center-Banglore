@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f2a4a">
-<title>Service Center Bangalore</title>
+<title>Service Center CRM</title>
 <!-- connections and libraries start downloading immediately, in parallel -->
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -254,6 +254,7 @@ th.grp{text-align:center;border-bottom:1px solid #cbd7e5;color:var(--acc)}
 .cxc{position:relative;width:100%;margin:6px 0 4px}
 .cxc canvas{display:block;max-width:100%}
 .cxlg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 4px}
+.cxd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .cxlg .leg{margin:0;font-size:12.5px}.cxlg .leg b{margin-left:4px}.cxlg .leg small{color:var(--mut);margin-left:2px}
 .cxdn{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .cxdn .cxc{flex:0 0 230px;width:230px}
@@ -352,6 +353,20 @@ button:not(.gry):not(.lnk):not(.tmb):not(.hb):not(.red):not(.grn){background:lin
 .hero h2{position:relative}
 .tst{border-left:4px solid #f59e0b}
 @media print{.hero{display:none!important}}
+/* ===== final polish: smoother + animated (respects reduced-motion) ===== */
+html{scroll-behavior:smooth}
+.art{position:relative;overflow:hidden}
+.art>*{position:relative;z-index:1}
+.art::before,.art::after{content:"";position:absolute;border-radius:50%;filter:blur(40px);opacity:.35;pointer-events:none;z-index:0;will-change:transform}
+.art::before{width:340px;height:340px;left:-90px;top:-80px;background:#38bdf8;animation:orbA 14s ease-in-out infinite alternate}
+.art::after{width:300px;height:300px;right:-80px;bottom:-60px;background:#f59e0b;animation:orbB 17s ease-in-out infinite alternate}
+@keyframes orbA{to{transform:translate(90px,70px) scale(1.2)}}
+@keyframes orbB{to{transform:translate(-80px,-60px) scale(1.15)}}
+button,.card,.sec{transition:transform .15s ease,box-shadow .2s ease,background-color .2s ease,filter .15s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,42,74,.12)}
+tbody tr:hover{background:var(--soft)}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style></head><body>
 <div id="root"></div>
 <noscript><p style="padding:24px;font-family:sans-serif">Please enable JavaScript to use this application.</p></noscript>
@@ -479,9 +494,9 @@ function t0() {
         loc: e.id,
         ic: "\u26A1",
       }),
-      (e.mods = [a.b, a.c]));
+      (e.mods = [a.b, a.c]), cxSecMods(e));
   }
-  let t = new Set(W.flatMap((e) => e.mods));
+  let t = new Set(W.flatMap((e) => e.mods.concat((e.secs || []).filter((s) => s.off).map((s) => e.id + "_s_" + s.id))));
   for (let e of Object.keys(E)) t.has(e) || delete E[e];
   for (let e in E)
     ((E[e].title = V.mod[e] || Ne.mod[e] || E[e].t0),
@@ -509,7 +524,7 @@ function e0(t) {
       : n &&
         e.set(a.id, { id: a.id, name: n, menu: i, ic: "\u{1F4CD}", tpl: a.tpl === "blr" ? "blr" : "lko" });
   }),
-    (W = [...e.values()].map((a) => ({ ...a, mods: [] }))),
+    (Array.isArray(t) ? t : []).forEach((a) => { let l = a && e.get(a.id); l && (l.secs = cxSecs(a.secs)); }), (W = [...e.values()].map((a) => ({ ...a, mods: [] }))),
     t0());
 }
 function Zc(t) {
@@ -536,7 +551,7 @@ function J(t) {
       _t({
         warn: "Permission denied. Either the Firestore Rules have not been published, or your account does not have permission for this action.",
       }),
-    R("Error: " + ((t && (t.code || t.message)) || "unknown")));
+    R(t && t.code === "resource-exhausted" ? "Firebase daily free read/write limit is over. It resets every day (or upgrade to the Blaze plan)." : "Error: " + ((t && (t.code || t.message)) || "unknown")));
 }
 async function F(t, e) {
   if (!_) return;
@@ -747,7 +762,7 @@ function au(t, e, a) {
   let l = Vn[t],
     n = l.q.toLowerCase();
   return e.filter((i) => {
-    if ((a && n && !JSON.stringify(i).toLowerCase().includes(n)) || (l.u && i.createdBy !== l.u)) return !1;
+    if ((a && n && !cxBlob(i).includes(n)) || (l.u && i.createdBy !== l.u)) return !1;
     let u = eu(i);
     return !(
       (l.from && u < l.from) ||
@@ -1055,7 +1070,7 @@ function g1(t) {
 }
 function b1() {
   let t = vt(),
-    e = Object.keys(E).filter((m) => t || kc(m));
+    e = Object.keys(E).filter((m) => !E[m].off && (t || kc(m)));
   if (!e.length)
     return '<div class="sec"><h2>No setup access</h2><p class="note">Ask the Admin to give you "Edit dropdowns / columns" access in Users \u2192 \u{1F510} Access.</p></div>';
   (!E[x] || !e.includes(x)) && (x = e[0]);
@@ -1172,7 +1187,7 @@ async function zv(t, e, a) {
 function E1() {
   return `<div class="sec"><h2>\u{1F4CD} Locations / Service Centers</h2><p class="note">Every location gets its own Battery Repair and Charger Repair (separate data, dashboard and menu). Add a new location, then rename it any time with \u270E. Default locations cannot be removed. Removing a custom location only hides it - its saved data is kept in the database.</p>
  <div>${W.map((t, e) => `<span class="chip">${t.ic} ${A(t.menu)} <small style="color:var(--mut)">(${t.tpl === "lko" ? "Lucknow-style forms" : "Bangalore-style forms"})</small><button data-a="lr" data-i="${e}" title="Rename">\u270E</button>${t.sys ? "" : `<button class="x" data-a="ld" data-i="${e}" title="Remove">\xD7</button>`}</span>`).join("")}</div>
- <div class="row" style="margin-top:10px"><input id="ln" placeholder="New location name (e.g. Pune Service Center)"><select id="lt"><option value="lko">Same as Lucknow / Ghaziabad (parts form)</option><option value="blr">Same as Bangalore (BSS charger form)</option></select><button data-a="la">Add Location</button></div></div>`;
+ <div class="row" style="margin-top:10px"><input id="ln" placeholder="New location name (e.g. Pune Service Center)"><select id="lt"><option value="lko">Same as Lucknow / Ghaziabad (parts form)</option><option value="blr">Same as Bangalore (BSS charger form)</option></select><button data-a="la">Add Location</button></div>${cxSecUi()}</div>`;
 }
 function w1() {
   return `<div class="sec"><h2>My Account</h2><label>Full Name</label><input id="myname" value="${A(_.name)}"><label>Email</label><input value="${A(_.email)}" disabled><label>Role</label><input value="${A(_.role)}" disabled><label>Location</label><input value="${A(vt() ? "All locations" + (Vt(_.location) ? " (home: " + Vt(_.location) + ")" : "") : Vt(_.location) || "Not assigned")}" disabled><button data-a="savemyname">Save Name</button></div><div class="sec"><h2>Change Password</h2><label>New Password (min 6)</label><input id="np" type="password"><label>Confirm Password</label><input id="np2" type="password"><button data-a="chpw">Change Password</button></div>`;
@@ -1343,7 +1358,7 @@ async function td(t, e) {
     try {
       (await Ue(
         $t(H(O, "config", "locations"), {
-          list: t.map((a) => ({ id: a.id, name: a.name, menu: a.menu, ic: a.ic, tpl: a.tpl })),
+          list: t.map((a) => ({ id: a.id, name: a.name, menu: a.menu, ic: a.ic, tpl: a.tpl, secs: cxSecs(a.secs) })),
         }),
       ),
         e0(t),
@@ -1409,7 +1424,7 @@ function $1(t) {
     [
       ["", "Battery + Charger"],
       ["battery", "Battery only"],
-      ["charger", "Charger only"],
+      ["charger", "Charger only"], ["other", "Other sections only"],
     ],
     X.cat,
   )}${e(
@@ -1841,7 +1856,7 @@ async function xv(t) {
 }
 async function Z1(t) {
   let e = W.find((i) => i.id === t),
-    a = e && e.mods[1],
+    a = e && e.mods.find((m) => ld(m)),
     l = [];
   a && ld(a) && (l = [...Ie(a, "mechParts"), ...new Set(Ie(a, "elecParts").map(g0))]);
   let n = [["Part Name", "Qty"], ...(l.length ? l : ["Example Part"]).map((i) => [i, ""])];
@@ -2489,7 +2504,7 @@ var Ub,
           ],
         },
       }),
-      (Ff = { batt: E.battery.fields, blr: E.charger.fields, lko: E.lucknow.fields }),
+      (Ff = { batt: E.battery.fields, blr: E.charger.fields, lko: E.lucknow.fields, oth: [["repairDate","Date","date"],["repairLocation","Repair Location","sel",[]],["serialNo","Serial Number","text"],["reportedIssue","Reported Issue","sel",["Other (Specify)"]],["actionTaken","Action Taken","sel",["Other (Specify)"]],["repairStatus","Repair Status","sel",["OK","Not OK","Repaired","Hold for Part","Non-Repairable","Scrap"]],["remarks","Remarks","area"]] }),
       (Fv = [
         {
           id: "bangalore",
@@ -2748,7 +2763,7 @@ var Ub,
       ls = localStorage.getItem("theme") === "dark" ? "dark" : "light";
     } catch {}
     c0 = (t) => {
-      ((ls = t), (document.documentElement.dataset.theme = t), _t({ theme: t }));
+      ((ls = t), (document.documentElement.dataset.theme = t), _t({ theme: t }), setTimeout(() => { let v = He && He.view; v && typeof cxPaint == "function" && cxPaint(v, !1); }, 60));
     };
     c0(ls);
     Nt.theme = () => {
@@ -3548,7 +3563,7 @@ var Ub,
     ((fl = "loc"),
       (qn = !1),
       (X = { loc: "", cat: "", st: "", from: "", to: "", q: "", pre: "", len: 3 }),
-      (bd = { battery: "\u{1F50B} Battery", charger: "\u26A1 Charger" }),
+      (bd = { battery: "\u{1F50B} Battery", charger: "\u26A1 Charger", other: "\u{1F4CB} Other sections" }),
       (O1 = (t) => String(t.batterySrNo || t.assetSrNo || t.serialNo || "").trim()),
       (D1 = (t, e) => {
         let a = String(t || "")
@@ -3556,7 +3571,7 @@ var Ub,
           .toUpperCase();
         return a ? a.slice(0, e) : "(no serial)";
       }),
-      (z1 = (t) => (Iv(t) ? "battery" : "charger")),
+      (z1 = (t) => cxCat(t)),
       (C1 = (t) => (cu(t) ? "f" : es(t) ? "o" : "p")),
       (M1 = (t) => (t >= 70 ? "lo" : t >= 40 ? "mid" : "hi")),
       (Me = (t) => {
@@ -3597,7 +3612,7 @@ var Ub,
             .map(a)
             .join(","),
         );
-        for (let n of ["battery", "charger"]) {
+        for (let n of ["battery", "charger", "other"]) {
           let i = new Map();
           (t
             .filter((u) => u.cat === n)
@@ -4024,7 +4039,7 @@ It will be ADDED to the current stock.`,
               _deletedAt: f,
               ...h
             } = e;
-            (await Ue($t(l, h)),
+            (await Ue($t(l, { ...h, updatedAt: $e() })),
               a && U[a] && U[a].rows.unshift({ id: e._docId, ...h }),
               R("Entry restored"),
               F("Restored deleted entry", (a ? gt(a) : e._collection) + ": " + A0(h)));
@@ -4070,7 +4085,7 @@ It will be ADDED to the current stock.`,
           try {
             localStorage.setItem("win_" + l, a);
           } catch {}
-          (Object.assign(U[l], { rows: [], cur: null, more: !1, loaded: !1, full: !1 }), (xe[l] = 5));
+          (U[l].cx || Object.assign(U[l], { rows: [], cur: null, more: !1, loaded: !1, full: !1 }), (xe[l] = 5));
         }
         Pc(!1);
       } else if (e.dataset.win !== void 0) {
@@ -4080,7 +4095,7 @@ It will be ADDED to the current stock.`,
         try {
           localStorage.setItem("win_" + a, l);
         } catch {}
-        (Object.assign(U[a], { rows: [], cur: null, more: !1, loaded: !1, full: !1 }),
+        (U[a].cx || Object.assign(U[a], { rows: [], cur: null, more: !1, loaded: !1, full: !1 }),
           (xe[a] = 5),
           z(),
           aa(a, !1, a === at ? 5 : ol));
@@ -4671,8 +4686,8 @@ function uiCount(root) {
 var CXS = {},
   CXDB = null,
   CXBUSY = 0,
-  CX_CAP = 20000,
-  CX_PAGE = 500,
+  CX_CAP = 2000000,
+  CX_PAGE = 1000,
   CX_FULL_EVERY = 30 * 864e5,
   CX_SKEW = 15 * 6e4;
 function cxIdb() {
@@ -4746,6 +4761,7 @@ async function cxFetchAll(col) {
     let s = await dl(Gn(Pe(O, col), ...(cur ? [ts(cur)] : []), Xn(CX_PAGE)));
     s.docs.forEach((d) => out.push(cxNorm(d)));
     if (s.docs.length < CX_PAGE || out.length >= CX_CAP) break;
+    await new Promise((r) => setTimeout(r, 0));
     cur = s.docs[s.docs.length - 1];
   }
   return out;
@@ -4765,12 +4781,12 @@ async function cxFetchSince(col, field, since) {
   return out;
 }
 /* Make section t complete and up to date. Safe to call many times - parallel calls share one run. */
-function cxSync(t, force) {
+function cxSyncOld(t, force) {
   let col = E[t] && E[t].col;
   if (!col || !Ot(t, "v")) return Promise.resolve();
   let st = cxState(col);
   if (st.busy) return st.busy;
-  if (!force && U[t].loaded) return Promise.resolve();
+  if (!force && U[t].loaded && U[t].cx) return Promise.resolve();
   st.busy = (async () => {
     await Promise.resolve();
     let u = U[t],
@@ -4827,7 +4843,7 @@ function cxSync(t, force) {
       pt.warn && _t({ warn: "" });
       cxPut(cxKey(col), { v: 1, srv: st.srv, fullAt: st.fullAt, at: Date.now(), rows: u.rows });
     } catch (e) {
-      if (u.loaded && u.rows.length) {
+      if (u.cx && u.loaded && u.rows.length) {
         st.last = 0;
         R("Could not reach the server - showing the last saved data.");
       } else {
@@ -5426,7 +5442,7 @@ window.addEventListener("afterprint", () => {
 /* ================= CX dashboards (Location + Overall) ================= */
 var CXV = {
   loc: "",
-  scope: { b: 1, c: 1 },
+  scope: { b: 1, c: 1 }, off: {},
   f: { from: "", to: "", u: "" },
   sel: { loc: {}, all: {} },
   app: { loc: null, all: null },
@@ -5475,7 +5491,7 @@ function cxSaveV() {
 }
 var cxK = () => (fl === "all" && cxCan("ov") ? "all" : "loc"),
   cxPct = (a, b) => (b ? ((a / b) * 100).toFixed(1) : "0.0"),
-  cxKind = (t) => (Iv(t) ? "Battery" : "Charger"),
+  cxKind = (t) => (E[t].sec ? E[t].title : Iv(t) ? "Battery" : "Charger"),
   cxMonth = (r) => eu(r).slice(0, 7),
   CXMN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   cxMonthLbl = (k) => CXMN[+k.slice(5) - 1] + " " + k.slice(2, 4),
@@ -5532,7 +5548,7 @@ function cxLocCur() {
   return L;
 }
 function cxScopeMods(L) {
-  return L.mods.filter((m) => Ot(m, "v") && (Iv(m) ? CXV.scope.b : CXV.scope.c));
+  return L.mods.filter((m) => Ot(m, "v") && !CXV.off[m]);
 }
 function cxRowsOf(t) {
   let F = CXV.f,
@@ -5618,7 +5634,7 @@ function cxSecTrend(c) {
         let a = agg.get(k);
         a && (cu(r) ? a.f++ : es(r) ? a.o++ : a.p++);
       });
-      return { name: cxKind(t), data: ms.map((m) => cnt.get(m) || 0), color: Iv(t) ? "#2f6fb0" : "#f59e0b" };
+      return { name: cxKind(t), data: ms.map((m) => cnt.get(m) || 0), color: cxMc(t) };
     }),
     any = ser.some((s) => s.data.some((v) => v));
   return `<div class="g2c"><div class="sec"><h2>\u{1F4C8} Entries per month <small style="font-weight:500;color:var(--mut)">· last 12 months</small></h2>${any ? cxChart("tr1", { type: "line", title: "Entries per month", labels: lab, series: ser }, 270) + cxLegend(ser.map((s) => ({ c: s.color, t: s.name }))) : cxEmpty("No entries in the last 12 months.")}</div>
@@ -5634,7 +5650,7 @@ function cxSecDaily(c) {
         let i = idx.get(eu(r));
         i !== void 0 && a[i]++;
       });
-      return { name: cxKind(t), data: a, color: Iv(t) ? "#2f6fb0" : "#f59e0b" };
+      return { name: cxKind(t), data: a, color: cxMc(t) };
     }),
     any = ser.some((s) => s.data.some((v) => v));
   return `<div class="sec"><h2>\u{1F5D3}️ Entries per day <small style="font-weight:500;color:var(--mut)">· last 30 days</small></h2>${any ? cxChart("dly", { type: "bar", stack: !0, totals: !1, title: "Entries per day", labels: days.map((d) => d.slice(8) + " " + CXMN[+d.slice(5, 7) - 1]), series: ser }, 260) + cxLegend(ser.map((s) => ({ c: s.color, t: s.name }))) : cxEmpty("No entries in the last 30 days.")}</div>`;
@@ -5783,7 +5799,7 @@ function cxLocDash() {
   let mods = cxScopeMods(L),
     app = CXV.app.loc,
     allMods = L.mods.filter((m) => Ot(m, "v")),
-    loading = mods.some((t) => !U[t].loaded && !U[t].err),
+    loading = mods.some((t) => !U[t].cx && !U[t].err),
     F = CXV.f,
     c = { L, mods, rows: {}, all: [] };
   if (!loading) {
@@ -5813,12 +5829,12 @@ function cxLocDash() {
     body = '<div class="sec cxempty">Choose at least one of <b>Battery</b> / <b>Charger</b> in the selector below.</div>';
   else if (loading) body = cxLoadingBox() + T1();
   else {
-    let fn = { kpi: cxSecKpi, status: cxSecStatus, trend: cxSecTrend, daily: cxSecDaily, issues: cxSecIssues, users: cxSecUsers, col: cxSecCol, parts: cxSecParts, pdi: cxSecPdi, tat: cxSecTat, log: cxSecLog, dup: (q) => cxSecDup(q.mods.flatMap((t) => q.rows[t].map((p) => ({ p, k: t, loc: E[t].loc, cat: Iv(t) ? "battery" : "charger", sr: O1(p) })))) };
+    let fn = { kpi: cxSecKpi, status: cxSecStatus, trend: cxSecTrend, daily: cxSecDaily, issues: cxSecIssues, users: cxSecUsers, col: cxSecCol, parts: cxSecParts, pdi: cxSecPdi, tat: cxSecTat, log: cxSecLog, dup: (q) => cxSecDup(q.mods.flatMap((t) => q.rows[t].map((p) => ({ p, k: t, loc: E[t].loc, cat: cxCat(t), sr: O1(p) })))) };
     for (let o of CXLS) if (app[o[0]] && avail[o[0]]) body += fn[o[0]](c);
     if (!body) body = '<div class="sec cxempty">Nothing selected yet. Tick the sections you want in the box below and press <b>Show selected</b>.</div>';
   }
   let desc = [F.from || F.to ? "Period: " + (F.from || "start") + " → " + (F.to || "today") : "", F.u ? "Person: " + ((Kt.find((u) => u.id === F.u) || {}).name || "selected") : ""].filter(Boolean).join(" · "),
-    scope = `<div class="cxscope"><b>Data:</b> ${allMods.map((t) => `<label class="cxopt sm ${(Iv(t) ? CXV.scope.b : CXV.scope.c) ? "on" : ""}"><input type="checkbox" data-cxsc="${Iv(t) ? "b" : "c"}" ${(Iv(t) ? CXV.scope.b : CXV.scope.c) ? "checked" : ""}><span>${E[t].ic} ${cxKind(t)}</span></label>`).join("")}</div>`;
+    scope = `<div class="cxscope"><b>Data:</b> ${allMods.map((t) => `<label class="cxopt sm ${CXV.off[t] ? "" : "on"}"><input type="checkbox" data-cxsc="${A(t)}" ${CXV.off[t] ? "" : "checked"}><span>${E[t].ic} ${cxKind(t)}</span></label>`).join("")}</div>`;
   return `${cxPrintHead("Location Dashboard — " + L.menu, desc)}
   <div class="row cxtool"><div class="tabs" style="margin:0">${Ma().map((o) => `<button class="${o.id === L.id ? "on" : ""}" data-a="cxloc" data-i="${A(o.id)}">${o.ic} ${A(o.menu)}</button>`).join("")}</div><span style="flex:1"></span><small style="color:var(--mut)">${cxStamp()} · ${mods.reduce((a, t) => a + cxWinRows(t).length, 0).toLocaleString()} entries</small><button class="gry" data-a="ref">↻ Refresh</button>${cxCan("dpr") ? '<button class="grn" data-a="cxexp">Export CSV</button><button class="gry" data-a="opr">\u{1F5A8} Print</button>' : ""}</div>
   <div class="cxtool">${cxFilterBar(mods)}</div><div id="cxres">${body}</div>
@@ -5828,7 +5844,7 @@ function cxLocDash() {
 function cxOverall() {
   let ls = Ma(),
     mods = ls.flatMap((g) => g.mods).filter((g) => Ot(g, "v")),
-    loading = mods.some((g) => !U[g].loaded && !U[g].err),
+    loading = mods.some((g) => !U[g].cx && !U[g].err),
     app = CXV.app.all,
     n = loading ? [] : od(),
     i = Me(n),
@@ -5890,6 +5906,7 @@ function cxOverall() {
   if (loading) body = cxLoadingBox() + T1();
   else {
     for (let o of CXOV) if (app[o[0]] && (o[0] !== "dup" || cxCan("dup"))) body += sec[o[0]]();
+    body += cxOtherBlock(n, s, app);
     if (!body) body = '<div class="sec cxempty">Nothing selected yet. Tick the sections you want in the box below and press <b>Show selected</b>.</div>';
   }
   let desc = [X.loc ? "Location: " + (Wv(X.loc) || X.loc) : "", X.cat ? "Type: " + X.cat : "", X.from || X.to ? "Period: " + (X.from || "start") + " → " + (X.to || "today") : ""].filter(Boolean).join(" · ");
@@ -5927,7 +5944,7 @@ function cxChange(e) {
     return !0;
   }
   if (d.cxsc) {
-    CXV.scope[d.cxsc] = e.checked ? 1 : 0;
+    CXV.off[d.cxsc] = e.checked ? 0 : 1;
     cxSaveV();
     cxDashLoad(!1);
     z();
@@ -6089,6 +6106,7 @@ function cxCsv(rows, name) {
 }
 function cxInit2() {
   Object.assign(ge, {
+    ...cxSecHandlers(),
     cxdmore: () => {
       CXDQ.lim += 50;
       z();
@@ -6116,6 +6134,205 @@ function cxInit2() {
       F("Exported dashboard CSV", L.menu + ": " + (r.length - 1) + " entries");
     },
   });
+}
+/*CRM-SECTIONS-PATCH*/
+var CXB = new WeakMap();
+function cxBlob(i) { let b = CXB.get(i); if (b && b[0] === i.updatedAt) return b[1]; let s = JSON.stringify(i).toLowerCase(); CXB.set(i, [i.updatedAt, s]); return s; }
+function cxSecs(a) { return (Array.isArray(a) ? a : []).filter((s) => s && /^[a-z0-9]{2,12}$/.test(s.id || "") && String(s.name || "").trim()).map((s) => ({ id: s.id, name: String(s.name).trim().slice(0, 60), ic: String(s.ic || "\u{1F4CB}").slice(0, 4), tpl: ["batt", "blr", "lko", "oth"].includes(s.tpl) ? s.tpl : "oth", off: !!s.off })); }
+function cxSecMods(e) {
+  (e.secs || []).forEach((s) => {
+    let id = e.id + "_s_" + s.id;
+    E[id] = { title: s.name, t0: s.name, col: e.id + "_" + s.id + "_repairs", stat: "repairStatus", fields: (Ff[s.tpl] || Ff.oth).map((n) => [...n]), cfg: { batt: "battery", blr: "charger", lko: "lucknow" }[s.tpl], loc: e.id, ic: s.ic || "\u{1F4CB}", sec: s.id, tpl: s.tpl, off: !!s.off };
+    s.off || e.mods.push(id);
+  });
+}
+function cxCat(t) { return E[t].tpl === "oth" ? "other" : Iv(t) ? "battery" : "charger"; }
+function cxMc(t) { if (!E[t].sec) return Iv(t) ? "#2f6fb0" : "#f59e0b"; let h = 0; for (let c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return CXPAL[2 + (h % 8)]; }
+function cxOtherBlock(n, s, app) {
+  let o = n.filter((x) => x.cat === "other");
+  if (!o.length) return "";
+  let q = Me(o), h = "";
+  if (app.kpi) h += `<h3 class="sh">\u{1F4CB} Other sections \u2014 all locations</h3><div class="cards">${M("Entries", q.n)}${M("Resolved", q.o, "g2")}${M("Faulty", q.f, "r2")}${M("Pending / Hold", q.p, "o2")}${M("Efficiency", K(q.o, q.n) + "%", "g2")}${M("Failure Rate", K(q.f, q.n) + "%", "r2")}</div>`;
+  if (app.loc) {
+    let ks = [...new Set(o.map((x) => x.k))];
+    h += `<div class="sec"><h2>\u{1F4CB} Other sections \u2014 section-wise</h2><div class="tw"><table><thead><tr><th>Location</th><th>Section</th><th>Entries</th><th>Resolved</th><th>Faulty</th><th>Efficiency</th></tr></thead><tbody>${ks.map((k) => { let r = Me(o.filter((x) => x.k === k)); return `<tr><td>${A(Vt(E[k].loc))}</td><td><b>${E[k].ic} ${A(E[k].title)}</b></td><td>${r.n}</td><td>${r.o}</td><td>${r.f}</td><td>${K(r.o, r.n)}%</td></tr>`; }).join("")}</tbody></table></div></div>`;
+  }
+  if (app.ser) h += $v("other", n, s);
+  if (app.iss) h += cxIssueBlock("ov_other", bd.other + " \u2014 Top reported issues (all locations)", o.map((x) => x.p));
+  return h;
+}
+function cxSecOp(fn, msg) {
+  if (!vt()) return Promise.resolve();
+  return Da(H(O, "config", "locations")).then((s) => {
+    e0(s.exists() && s.data().list ? s.data().list : []);
+    let n = W.map((l) => ({ ...l, secs: (l.secs || []).map((x) => ({ ...x })) }));
+    return fn(n) === false ? void 0 : td(n, msg);
+  }).catch(J);
+}
+function cxSecHandlers() {
+  let flag = async (k, off) => {
+    let [l, s] = k.split("|"), cur = ((W.find((x) => x.id === l) || {}).secs || []).find((x) => x.id === s);
+    if (!cur) return;
+    if (off && !(await ie('Remove section "' + cur.name + '"? Its saved entries stay in the database and you can restore the section any time.'))) return;
+    await cxSecOp((n) => { let q = ((n.find((x) => x.id === l) || {}).secs || []).find((x) => x.id === s); if (!q) return false; q.off = off; }, (off ? "removed" : "restored") + " section " + cur.name);
+  };
+  return {
+    xsa: async () => {
+      let loc = N("#xl").value, name = N("#xn").value.trim(), tpl = N("#xt").value, id = "",
+        cols = N("#xc").value.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 30);
+      if (!name) return R("Enter a section name.");
+      await cxSecOp((n) => {
+        let L = n.find((l) => l.id === loc);
+        if (!L) return false;
+        L.secs = L.secs || [];
+        if (L.secs.some((s) => !s.off && s.name.toLowerCase() === name.toLowerCase())) { R("A section with this name already exists."); return false; }
+        do id = (Math.random().toString(36) + "0000").slice(2, 6); while (L.secs.some((s) => s.id === id));
+        L.secs.push({ id, name: name.slice(0, 60), ic: "\u{1F4CB}", tpl, off: false });
+      }, "added section " + name);
+      let key = loc + "_s_" + id;
+      if (id && E[key] && tpl === "oth" && cols.length) await Pf(key, cols.map((c) => ({ key: "x_" + c.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24) + "_" + Math.random().toString(36).slice(2, 5), label: c.slice(0, 60), type: "text" })), "initial columns");
+      if (id && E[key]) R("Section added. Open it from the sidebar location menu.");
+    },
+    xse: async (k) => {
+      let [l, s] = k.split("|"), cur = ((W.find((x) => x.id === l) || {}).secs || []).find((x) => x.id === s);
+      if (!cur) return;
+      let nm = await wa("Rename section:", cur.name);
+      if (nm === null || !nm.trim()) return;
+      let ic = await wa("Icon (one emoji). Keep it as it is to leave unchanged:", cur.ic);
+      await cxSecOp((n) => { let q = ((n.find((x) => x.id === l) || {}).secs || []).find((x) => x.id === s); if (!q) return false; q.name = nm.trim().slice(0, 60); if (ic && ic.trim()) q.ic = ic.trim().slice(0, 4); }, "edited section " + nm.trim());
+    },
+    xsd: (k) => flag(k, true),
+    xsr: (k) => flag(k, false),
+  };
+}
+function cxSecUi() {
+  let T = { batt: "like Battery", blr: "like Charger / BSS", lko: "like Charger + parts", oth: "Other" },
+    rows = W.filter((l) => (l.secs || []).length).map((l) => `<div style="margin:8px 0"><b>${l.ic} ${A(l.menu)}</b><div style="margin-top:4px">${l.secs.map((x) => `<span class="chip" style="${x.off ? "opacity:.55" : ""}">${A(x.ic)} ${A(x.name)} <small style="color:var(--mut)">(${T[x.tpl]}${x.off ? ", removed" : ""})</small>${x.off ? `<button data-a="xsr" data-i="${l.id}|${x.id}">Restore</button>` : `<button data-a="xse" data-i="${l.id}|${x.id}" title="Rename / icon">\u270E</button><button class="x" data-a="xsd" data-i="${l.id}|${x.id}" title="Remove">\xD7</button>`}</span>`).join("")}</div></div>`).join("");
+  return `<h3 class="sh">\u2795 Extra sections (more than Battery &amp; Charger)</h3><p class="note">Add as many sections as you need to any location (for example Scooter, Motor, Controller). Choose which columns the new section should have: same as Battery, same as Charger, or <b>Other</b> with your own column names. Later you can add / rename / hide columns and dropdown options in <b>Admin Settings \u2192 Edit Location Setup</b>. Removing a section only hides it; its entries are kept.</p>${rows}
+ <div class="row" style="margin-top:10px"><select id="xl">${W.map((l) => `<option value="${A(l.id)}">${A(l.menu)}</option>`).join("")}</select><input id="xn" placeholder="Section name (e.g. Scooter Repair)"><select id="xt"><option value="oth">Other \u2014 my own columns</option><option value="batt">Same columns as Battery Repair</option><option value="blr">Same columns as Charger / BSS Repair</option><option value="lko">Same columns as Lucknow Charger (with parts)</option></select><input id="xc" placeholder="Column names, comma separated (for Other)"><button data-a="xsa">Add Section</button></div>`;
+}
+function cxBadge(st, done, total) {
+  let el = document.getElementById("cxbadge");
+  if (done == null) { el && el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "cxbadge"; el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:70px;z-index:160;background:#0f2a4a;color:#fff;padding:8px 14px;border-radius:10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)"; document.body.appendChild(el); }
+  el.textContent = "Loading " + (st.label || "data") + ": " + done.toLocaleString() + (total ? " / " + total.toLocaleString() : "") + " entries";
+}
+async function cxLoadCache(col, st, u) {
+  let c = await cxGet(cxKey(col));
+  if (!c) return false;
+  let rows = c.rows;
+  if (c.v === 2) {
+    rows = [];
+    for (let i = 0; i < c.chunks; i++) { let ch = await cxGet(cxKey(col) + "|" + c.gen + "|" + i); if (!Array.isArray(ch)) return false; rows = rows.concat(ch); }
+  } else if (c.v !== 1) return false;
+  if (!Array.isArray(rows) || !rows.length) return false;
+  u.rows = rows; st.srv = c.srv || 0; st.fullAt = c.fullAt || 0; st.at = c.at || 0; st.gen = c.v === 2 ? c.gen : 0; st.chunks = c.v === 2 ? c.chunks : 0;
+  c.at && (Kc = c.at);
+  return true;
+}
+async function cxSave(col, st, rows) {
+  if (st.saving) return;
+  st.saving = true;
+  try {
+    let gen = Date.now(), N = 5000, k = Math.ceil(rows.length / N), og = st.gen, oc = st.chunks;
+    for (let i = 0; i < k; i++) await cxPut(cxKey(col) + "|" + gen + "|" + i, rows.slice(i * N, (i + 1) * N));
+    await cxPut(cxKey(col), { v: 2, gen, chunks: k, srv: st.srv, fullAt: st.fullAt, at: st.at });
+    if (og) for (let i = 0; i < oc; i++) await cxPut(cxKey(col) + "|" + og + "|" + i, null);
+    st.gen = gen; st.chunks = k;
+  } finally { st.saving = false; }
+}
+async function cxTomb(col, since, map) {
+  try {
+    let cur = null;
+    for (;;) {
+      let s = await dl(Gn(Pe(O, "deleted_entries"), tu("_deletedAt", ">=", Zv.fromDate(new Date(Math.max(0, since)))), Vv("_deletedAt"), ...(cur ? [ts(cur)] : []), Xn(500)));
+      s.docs.forEach((d) => { let x = d.data(), r = map.get(x._docId); if (x._collection === col && r && Math.max(cxTs(r.updatedAt), cxTs(r.createdAt)) <= cxTs(x._deletedAt)) map.delete(x._docId); });
+      if (s.docs.length < 500) break;
+      cur = s.docs[s.docs.length - 1];
+    }
+  } catch (e) {}
+}
+async function cxInc(col, st, rows, srv) {
+  let map = new Map(rows.map((r) => [r.id, r])), maxSrv = srv;
+  for (let k = 0; k < 2; k++) {
+    let since = srv - CX_SKEW, [a, b] = await Promise.all([cxFetchSince(col, "createdAt", since), cxFetchSince(col, "updatedAt", since)]);
+    for (let r of [...a, ...b]) { map.set(r.id, r); maxSrv = Math.max(maxSrv, cxTs(r.createdAt), cxTs(r.updatedAt)); }
+    let n = (await Zb(Pe(O, col))).data().count;
+    if (n < map.size) await cxTomb(col, (st.at || srv) - 864e5, map);
+    if (n === map.size) return { ok: true, rows: [...map.values()], srv: maxSrv };
+  }
+  return { ok: false };
+}
+async function cxFull(col, st, fresh) {
+  let pk = cxKey(col) + "|p", out = [], cur = null, saved = 0, ci = 0, total = 0, t0 = Date.now(), resumed = false;
+  try { total = (await Zb(Pe(O, col))).data().count; } catch (e) {}
+  fresh && (await cxPut(pk, null));
+  let p = fresh ? null : await cxGet(pk);
+  if (p && p.v === 1 && p.chunks > 0 && p.lastId) {
+    let tmp = [], ok = true;
+    for (let i = 0; i < p.chunks && ok; i++) { let ch = await cxGet(pk + "|" + i); Array.isArray(ch) ? (tmp = tmp.concat(ch)) : (ok = false); }
+    let snap = ok ? await Da(H(O, col, p.lastId)).catch(() => null) : null;
+    if (ok && snap && snap.exists()) { out = tmp; cur = snap; saved = out.length; ci = p.chunks; t0 = p.t0 || t0; resumed = true; }
+  }
+  let flush = async () => {
+    if (out.length > saved) { await cxPut(pk + "|" + ci, out.slice(saved)); ci++; saved = out.length; await cxPut(pk, { v: 1, chunks: ci, lastId: out[out.length - 1].id, t0 }); }
+  };
+  try {
+    for (;;) {
+      let s = await dl(Gn(Pe(O, col), ...(cur ? [ts(cur)] : []), Xn(CX_PAGE)));
+      s.docs.forEach((d) => out.push(cxNorm(d)));
+      cur = s.docs[s.docs.length - 1] || cur;
+      cxBadge(st, out.length, total);
+      if (out.length - saved >= 5000) await flush();
+      if (s.docs.length < CX_PAGE || out.length >= CX_CAP) break;
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  } catch (e) { try { await flush(); } catch (x) {} throw e; }
+  await cxPut(pk, null);
+  for (let i = 0; i < ci; i++) await cxPut(pk + "|" + i, null);
+  return { rows: out, srv: out.reduce((m, r) => Math.max(m, cxTs(r.createdAt), cxTs(r.updatedAt)), 0), resumed, t0 };
+}
+function cxSync(t, force) {
+  let col = E[t] && E[t].col;
+  if (!col || !Ot(t, "v")) return Promise.resolve();
+  let st = cxState(col);
+  if (st.busy) return st.busy;
+  if (!force && U[t].loaded && U[t].cx) return Promise.resolve();
+  st.busy = (async () => {
+    await Promise.resolve();
+    let u = U[t], firstLoad = !u.cx, fromCache = false;
+    st.label = gt(t); u.err = false;
+    cxBusy(1);
+    try {
+      if (!st.hyd) {
+        st.hyd = true;
+        fromCache = await cxLoadCache(col, st, u);
+        if (fromCache) { Object.assign(u, { loaded: true, more: false, full: true, err: false, cx: true }); z(); }
+      }
+      if (fromCache && !force) return;
+      let full = !u.cx || !st.srv || (u.rows.length <= 20000 && Date.now() - st.fullAt > CX_FULL_EVERY), rows = u.rows, maxSrv = st.srv;
+      if (!full) { let r = await cxInc(col, st, rows, st.srv); if (r.ok) { rows = r.rows; maxSrv = r.srv; } else full = true; }
+      if (full) {
+        let f = await cxFull(col, st, false);
+        if (f.resumed) { let r = await cxInc(col, st, f.rows, Math.min(f.srv, f.t0)); f = r.ok ? { rows: r.rows, srv: r.srv } : await cxFull(col, st, true); }
+        rows = f.rows; maxSrv = f.srv; st.fullAt = Date.now();
+      }
+      rows.sort(cxById);
+      u.rows = rows;
+      Object.assign(u, { loaded: true, more: false, full: true, err: false, cx: true, cap: rows.length >= CX_CAP });
+      st.srv = maxSrv || st.srv; st.last = st.at = Date.now(); Kc = Date.now();
+      pt.warn && _t({ warn: "" });
+      cxSave(col, st, rows).catch(() => {});
+    } catch (e) {
+      if (u.cx && u.loaded && u.rows.length) { st.last = 0; R("Could not reach the server - showing the last saved data."); }
+      else { u.err = true; J(e); }
+    } finally {
+      cxBusy(-1); st.busy = null; cxBadge();
+      if (firstLoad && U[t].cx) cxAnim();
+      z();
+    }
+  })();
+  return st.busy;
 }
 window.addEventListener("beforeprint", () => document.querySelectorAll(".cxdd").forEach((d) => (d.open = !0)));
 
