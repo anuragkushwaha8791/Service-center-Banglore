@@ -367,6 +367,72 @@ button,.card,.sec{transition:transform .15s ease,box-shadow .2s ease,background-
 tbody tr:hover{background:var(--soft)}
 :focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* CRM add-on v2 styles */
+/* compact "What would you like to see?" picker */
+.cxpick h2{font-size:15px}
+.cxopts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cxopt{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 8px;border-radius:99px;font-size:12px;box-shadow:none}
+.cxopt small{display:none}
+.cxopt b{font-size:12px;font-weight:600}
+.cxopt input{width:14px;height:14px}
+.cxic{font-size:14px;width:auto}
+.cxopt:hover{transform:none;box-shadow:none}
+.cxopt.on{box-shadow:none;background:rgba(37,99,168,.13)}
+.cxopt.sm{padding:3px 10px}
+/* duplicate manager */
+.cxdd.adm>summary{grid-template-columns:24px minmax(150px,1.3fr) 90px minmax(150px,1fr) minmax(110px,1fr) minmax(110px,1fr) 60px}
+@media(max-width:800px){.cxdd.adm>summary{grid-template-columns:24px 1fr 1fr}}
+.cxdd input[type=checkbox]{width:16px;height:16px;margin:0;padding:0;accent-color:var(--acc2)}
+.cxbulk{background:var(--soft);padding:8px 10px;border-radius:10px}
+.cxbulk select{max-width:170px}
+/* achievements */
+.ach-hs{text-align:right;position:relative}.ach-hs b{font-size:34px;display:block;line-height:1}.ach-hs span{opacity:.85;font-size:12px}
+.ach-card{--c:#2f6fb0;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);text-align:left}
+.ach-card.big{box-shadow:0 0 0 2px var(--c),var(--shadow)}
+.ach-h{display:flex;gap:10px;align-items:center}.ach-h b{display:block;font-size:14px}.ach-h small{color:var(--mut);font-size:11.5px}
+.ach-ic{font-size:22px;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--soft);flex-shrink:0}
+.ach-n{font-size:22px;font-weight:800;color:var(--c);margin-top:6px}.ach-n span{font-size:12px;color:var(--mut);font-weight:600}
+.ach-card p{font-size:13px;margin-top:6px}
+.ach-f{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:6px}.ach-f small{color:var(--mut);font-size:11px}.ach-f button{padding:4px 8px;font-size:12px;margin-left:4px}
+/* tree */
+.ach-tree{position:relative;max-width:920px;margin:6px auto;padding:46px 0 46px}
+.ach-tree::before{content:"";position:absolute;left:50%;top:40px;bottom:36px;width:10px;margin-left:-5px;border-radius:8px;background:linear-gradient(180deg,#16a34a,#a16207 70%,#78350f)}
+.ach-crown{position:absolute;top:-4px;left:50%;transform:translateX(-50%);font-size:46px;line-height:1;animation:pu 3s ease-in-out infinite}
+.ach-root{position:relative;text-align:center;margin-top:14px;font-weight:700;color:#a16207}
+.ach-yr{position:relative;text-align:center;margin:16px 0 6px;z-index:2}
+.ach-yr span{display:inline-block;padding:5px 18px;border-radius:99px;background:linear-gradient(135deg,#16a34a,#0e7490);color:#fff;font-weight:800;box-shadow:0 6px 16px rgba(14,116,144,.3)}
+.ach-br{position:relative;width:50%;box-sizing:border-box;padding:8px 36px 8px 0}
+.ach-br.r{margin-left:50%;padding:8px 0 8px 36px}
+.ach-br::before{content:"";position:absolute;top:30px;right:0;width:36px;height:4px;background:#a16207;border-radius:3px}
+.ach-br.r::before{right:auto;left:0}
+.ach-br::after{content:"\1F343";position:absolute;top:16px;right:-13px;font-size:24px;line-height:1;z-index:1}
+.ach-br.r::after{right:auto;left:-13px}
+.ach-br.ms::after{content:"\1F34E"}.ach-br.au::after{content:"\1F33F"}
+@media(max-width:700px){
+ .ach-tree::before{left:20px}
+ .ach-br,.ach-br.r{width:100%;margin-left:0;padding:8px 0 8px 52px}
+ .ach-br::before,.ach-br.r::before{left:20px;right:auto;width:30px}
+ .ach-br::after,.ach-br.r::after{left:7px;right:auto}
+ .ach-yr{text-align:left;padding-left:4px}.ach-crown{left:20px}.ach-root{text-align:left;padding-left:4px}
+}
+/* journey road */
+.ach-rd{display:flex;margin-bottom:6px}.ach-rd.rev{flex-direction:row-reverse}
+.ach-st{flex:1;min-width:0;position:relative;padding:36px 6px 8px}
+.ach-st::before{content:"";position:absolute;top:14px;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,#f59e0b 0 12px,transparent 12px 20px);opacity:.85}
+.ach-dot{position:absolute;top:2px;left:50%;margin-left:-15px;width:30px;height:30px;border-radius:50%;color:#fff;font-style:normal;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px var(--card),0 4px 10px rgba(0,0,0,.25);z-index:1}
+.ach-end{text-align:center;font-weight:700;color:var(--acc);margin:8px 0}
+/* trophy wall */
+.ach-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.ach-tr{--c:#2f6fb0;position:relative;border-radius:16px;padding:18px 16px 14px;color:#fff;background:linear-gradient(150deg,var(--c),#0f2a4a 130%);box-shadow:0 10px 24px rgba(15,42,74,.2);overflow:hidden;transition:transform .2s}
+.ach-tr:hover{transform:translateY(-4px) rotate(-.4deg)}
+.ach-tr::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12)}
+.ach-tr .tic{font-size:36px}.ach-tr b{display:block;margin-top:6px;font-size:15px}.ach-tr .tn{font-size:26px;font-weight:800;margin-top:4px}.ach-tr small{opacity:.88}
+.ach-tr p{font-size:12.5px;opacity:.95;margin-top:6px}.ach-tr .star{position:absolute;top:8px;right:10px;font-size:18px;z-index:1}
+.ach-tr .ach-f small{color:#fff}.ach-tr .ach-f button{background:rgba(255,255,255,.22);color:#fff;border:none}
+@media print{.ach-card,.ach-tr{break-inside:avoid}.ach-crown{animation:none}}
+
+.tw input[type=checkbox]{width:16px;height:16px;margin:0;padding:0;accent-color:var(--acc2)}
+
 </style></head><body>
 <div id="root"></div>
 <noscript><p style="padding:24px;font-family:sans-serif">Please enable JavaScript to use this application.</p></noscript>
@@ -6335,6 +6401,618 @@ function cxSync(t, force) {
   return st.busy;
 }
 window.addEventListener("beforeprint", () => document.querySelectorAll(".cxdd").forEach((d) => (d.open = !0)));
+
+
+/* CRM ADD-ON v2 */
+
+/* ---------- helpers ---------- */
+var CXGAPS = [[0, "Same day only (default)"], [2, "After 2 days"], [3, "After 3 days"], [7, "After 1 week"], [14, "After 2 weeks"], [30, "After 1 month"], [60, "After 2 months"], [90, "After 3 months"], [180, "After 6 months"], [365, "After 1 year"]];
+var cxGapRaw = (t) => +(((lt.meta || {}).dupGap || {})[t]) || 0;
+var cxGapDays = (t) => Math.max(1, cxGapRaw(t));
+var cxNs = (s) => String(s || "").replace(/\s+/g, "").toUpperCase();
+var cxDd = (a, b) => (a === b ? 0 : Math.abs(Date.parse(a) - Date.parse(b)) / 864e5);
+var cmpA = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+var CXEDIT = "", CXLT = 0, CXLQ = 0;
+
+/* ---------- 1. duplicate serial rule ---------- */
+async function cxDupFind(t, serial, date, selfId) {
+  let key = y0(t);
+  serial = String(serial || "").trim();
+  if (!key || !serial || !E[t] || cxCat(t) === "other") return null;
+  let ns = cxNs(serial), map = new Map();
+  U[t].rows.forEach((r) => { if (r.id !== selfId && cxNs(r[key]) === ns) map.set(r.id, r); });
+  try {
+    for (let v of new Set([serial, serial.toUpperCase(), serial.toLowerCase()])) {
+      let s = await dl(Gn(Pe(O, E[t].col), tu(key, "==", v), Xn(100)));
+      s.docs.forEach((d) => { if (d.id !== selfId) map.set(d.id, { id: d.id, ...d.data() }); });
+    }
+  } catch (e) {}
+  let gap = cxGapDays(t),
+    list = [...map.values()].map((r) => ({ r, d: eu(r), diff: cxDd(date, eu(r)) }));
+  list.sort((a, b) => a.diff - b.diff);
+  return { gap, hit: list.find((x) => x.diff < gap) || null, count: list.length, last: list.length ? list.map((x) => x.d).sort().pop() : "" };
+}
+function cxDupMsg(res, sr) {
+  let h = res && res.hit;
+  if (!h) return "";
+  let who = h.r.createdByName || "another user";
+  if (h.diff === 0)
+    return "Serial " + sr + " is already entered " + (h.d === Ll() ? "TODAY" : "on " + h.d) + " by " + who + ". The same serial cannot be added twice on the same day.";
+  return "Serial " + sr + " was entered on " + h.d + " by " + who + ". This section allows the same serial again only after " + res.gap + " day(s) - wait " + Math.ceil(res.gap - h.diff) + " more day(s).";
+}
+function cxDupShow(msg, err) {
+  let m = N("#modal");
+  if (!m || m.classList.contains("hide")) return;
+  let t = Fe(), key = t && E[t] ? y0(t) : "", el = key && N("#f_" + key);
+  if (!el) return;
+  let b = N("#cxdupmsg");
+  if (!msg) { b && b.remove(); return; }
+  if (!b) { b = document.createElement("div"); b.id = "cxdupmsg"; el.insertAdjacentElement("afterend", b); }
+  b.className = "alert" + (err ? " danger" : "");
+  b.style.margin = "-4px 0 10px";
+  b.textContent = msg;
+}
+async function cxDupGuard(t, e, a, l) {
+  let key = y0(t);
+  if (!key || !E[t] || cxCat(t) === "other") return;
+  let sr = String(a[key] || "").trim();
+  if (!sr) return;
+  let date = a.entryDate || eu(a);
+  if (l && cxNs(l[key]) === cxNs(sr) && eu(l) === date) return;
+  let res = await cxDupFind(t, sr, date, e), m = cxDupMsg(res, sr);
+  if (m) { cxDupShow(m, true); throw { code: "Not saved - " + m }; }
+}
+function cxDupLive() {
+  clearTimeout(CXLT);
+  CXLT = setTimeout(async () => {
+    let m = N("#modal");
+    if (!m || m.classList.contains("hide")) return;
+    let t = Fe();
+    if (!E[t] || cxCat(t) === "other") return;
+    let key = y0(t), el = key && N("#f_" + key);
+    if (!el) return;
+    let sr = el.value.trim();
+    if (!sr) return cxDupShow("");
+    let de = N("#f_" + E[t].fields[0][0]), date = (de && de.value) || Ll(), q = ++CXLQ,
+      res = await cxDupFind(t, sr, date, CXEDIT);
+    if (q !== CXLQ) return;
+    let msg = cxDupMsg(res, sr);
+    if (msg) cxDupShow(msg, true);
+    else if (res && res.count) cxDupShow("Note: serial " + sr + " was entered " + res.count + " time(s) before (last on " + res.last + "). Allowed now.", false);
+    else cxDupShow("");
+  }, 450);
+}
+document.addEventListener("click", (e) => {
+  let b = e.target.closest && e.target.closest("[data-a]");
+  if (b) {
+    if (b.dataset.a === "ed") CXEDIT = b.dataset.i;
+    else if (b.dataset.a === "new") CXEDIT = "";
+    else if (b.dataset.a === "arcrestore" && !b.dataset.ok) {
+      let r = xt.rows[+b.dataset.i];
+      if (r && r._movedTo) {
+        e.stopPropagation(); e.preventDefault();
+        ie("This entry was TRANSFERRED to another section (" + r._movedTo + "). Restoring it creates a second copy. Restore anyway?").then((ok) => { if (ok) { b.dataset.ok = "1"; b.click(); delete b.dataset.ok; } });
+      }
+    }
+  }
+}, true);
+["input", "change"].forEach((ev) =>
+  document.addEventListener(ev, (e) => {
+    let el = e.target;
+    if (!el || !el.id || el.id.slice(0, 2) !== "f_") return;
+    let m = N("#modal");
+    if (!m || m.classList.contains("hide")) return;
+    let t = Fe();
+    if (E[t] && (el.id === "f_" + y0(t) || el.id === "f_" + E[t].fields[0][0])) cxDupLive();
+  }),
+);
+async function cxGapSave(map, msg) {
+  if (!vt()) return;
+  try {
+    await Ue($t(H(O, "config", "meta"), { dupGap: map }, { merge: !0 }));
+    lt.meta = { ...(lt.meta || {}), dupGap: { ...((lt.meta || {}).dupGap || {}), ...map } };
+    R("Duplicate rule saved");
+    F("Changed duplicate serial rule", msg);
+    z();
+  } catch (e) { J(e); }
+}
+function cxSetExtra() {
+  let opt = (v) => CXGAPS.map((g) => `<option value="${g[0]}" ${+v === g[0] ? "selected" : ""}>${g[1]}</option>`).join("");
+  let blocks = W.map((l) => {
+    let ms = l.mods.filter((m) => E[m] && cxCat(m) !== "other");
+    if (!ms.length) return "";
+    return `<div class="who" style="margin-bottom:10px"><b>${l.ic} ${A(l.menu)}</b><div class="fgrid" style="margin-top:8px">${ms.map((m) => `<div><label>${E[m].ic} ${A(E[m].title)}</label><select data-cxgap="${A(m)}">${opt(cxGapRaw(m))}</select></div>`).join("")}</div></div>`;
+  }).join("");
+  return `<div class="sec"><h2>\u{1F501} Duplicate serial rule \u2014 per location &amp; section</h2>
+  <p class="note">For every Battery and Charger section choose after how long the <b>same serial number</b> may be entered again. The same serial can <b>never</b> be added twice on the same day. Example: "After 1 week" blocks a repeat for 6 days. A warning appears while typing the serial and saving is blocked. Applies to everyone, including Admins.</p>
+  <div class="row"><label style="margin:0">Apply one rule to every location</label><select id="cxgapall" style="max-width:240px">${opt(0)}</select><button data-a="cxgapall">Apply to all</button></div>${blocks}</div>`;
+}
+
+/* ---------- 3. duplicate manager (admin tick-select + bulk delete) ---------- */
+var CXDWIN = [[-1, "Any time (all repeats)"], [0, "Same date only"], [7, "Within 1 week"], [14, "Within 2 weeks"], [30, "Within 1 month"], [60, "Within 2 months"], [90, "Within 3 months"], [180, "Within 6 months"], [365, "Within 1 year"]];
+var CXDS = { win: -1, keep: "old", sel: new Set() };
+function cxDupClusters(items, win) {
+  let out = [];
+  let mk = (g, cl) => {
+    let o = { k: g.k + "#" + out.length, sr: g.sr, cat: g.cat, items: cl };
+    o.first = eu(cl[0].p);
+    o.last = eu(cl[cl.length - 1].p);
+    o.users = [...new Set(cl.map((i) => i.p.createdByName || "\u2014"))];
+    o.locs = [...new Set(cl.map((i) => Wv(i.loc) || i.loc))];
+    return o;
+  };
+  cxDupGroups(items).forEach((g) => {
+    let cur = [];
+    for (let it of g.items) {
+      if (cur.length && win >= 0 && cxDd(eu(it.p), eu(cur[cur.length - 1].p)) > win) { cur.length > 1 && out.push(mk(g, cur)); cur = []; }
+      cur.push(it);
+    }
+    cur.length > 1 && out.push(mk(g, cur));
+  });
+  out.sort((a, b) => b.items.length - a.items.length || (a.last < b.last ? 1 : -1));
+  return out;
+}
+var cxDk = (i) => i.k + "|" + i.p.id;
+cxSecDup = function (items) {
+  let all = cxDupClusters(items, CXDS.win), q = CXDQ.q.toLowerCase(),
+    gs = q ? all.filter((g) => (g.sr + " " + g.users.join(" ") + " " + g.locs.join(" ")).toLowerCase().includes(q)) : all,
+    ser = new Set(all.map((g) => g.cat + "|" + cxNs(g.sr))).size,
+    extra = all.reduce((a, g) => a + g.items.length - 1, 0);
+  CXDQ.last = gs;
+  let adm = vt(), shown = gs.slice(0, CXDQ.lim), ico = { battery: "\u{1F50B}", charger: "\u26A1", other: "\u{1F4CB}" };
+  let body = shown.map((g, gi) => {
+    let ki = CXDS.keep === "new" ? g.items.length - 1 : 0,
+      allSel = g.items.every((i, n) => n === ki || CXDS.sel.has(cxDk(i)));
+    return `<details class="cxdd${adm ? " adm" : ""}"><summary>${adm ? `<input type="checkbox" data-cxdg="${gi}" ${allSel ? "checked" : ""} title="Tick every repeat of this serial (one entry is kept)">` : ""}<span class="cxds"><b>${ico[g.cat] || ""} ${A(g.sr)}</b><span class="badge">${A(g.cat)}</span></span><span class="cxdn2"><b style="color:#dc2626">${g.items.length}\xD7</b> entered</span><span class="cxdm">${A(g.first)} \u2192 ${A(g.last)}</span><span class="cxdm">${A(g.locs.join(", "))}</span><span class="cxdm">${A(g.users.join(", "))}</span><span class="cxdo">Open \u25BE</span></summary>
+ <div class="tw"><table><thead><tr>${adm ? "<th></th>" : ""}<th>#</th><th>Entry date</th><th>Added on</th><th>Added by</th><th>Location</th><th>Result</th><th>Repair status</th><th>Reported issue</th>${adm ? "<th></th>" : ""}</tr></thead><tbody>${g.items.map((i, n) => `<tr>${adm ? `<td><input type="checkbox" data-cxdk="${A(cxDk(i))}" ${CXDS.sel.has(cxDk(i)) ? "checked" : ""}></td>` : ""}<td>${n + 1}</td><td><b>${A(eu(i.p))}</b></td><td>${A(Yn(i.p.createdAt))}</td><td><b>${A(i.p.createdByName || "\u2014")}</b></td><td>${A(Wv(i.loc) || i.loc)}</td><td>${cxStLbl(i.p)}</td><td>${A(i.p.repairStatus || i.p.pdiStatus || "\u2014")}</td><td class="w">${A(i.p.reportedIssue || "\u2014")}</td>${adm ? `<td>${n === ki ? '<span class="badge" style="background:#dcfce7;color:#166534">kept</span>' : ""}</td>` : ""}</tr>`).join("")}</tbody></table></div></details>`;
+  }).join("");
+  return `<div class="sec" id="cxdup"><h2>\u{1F501} Repeated serial numbers <small style="font-weight:500;color:var(--mut)">\xB7 same serial entered more than once</small></h2>
+  <div class="cards">${M("Serials repeated", ser, "r2")}${M("Extra (repeat) entries", extra, "o2")}${M("Most times one serial", all.length ? all[0].items.length : 0)}</div>
+  <div class="row cxtool"><select data-cxdwin="1" style="max-width:220px">${CXDWIN.map((o) => `<option value="${o[0]}" ${CXDS.win === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select><input data-cxdq="1" placeholder="Search serial / user / location, then press Enter" value="${A(CXDQ.q)}" style="max-width:340px">${cxCan("dpr") && gs.length ? '<button class="grn" data-a="cxdcsv">Export CSV</button>' : ""}</div>
+  ${adm ? `<div class="row cxtool cxbulk"><label style="margin:0">Keep</label><select data-cxdkeep="1"><option value="old" ${CXDS.keep === "old" ? "selected" : ""}>Oldest entry</option><option value="new" ${CXDS.keep === "new" ? "selected" : ""}>Latest entry</option></select><button class="gry" data-a="cxdpick" data-i="rep">\u2611 Select all repeats</button><button class="gry" data-a="cxdpick" data-i="all">\u2611 Select every entry</button><button class="gry" data-a="cxdpick" data-i="clear">Clear</button><span style="flex:1"></span><button data-a="cxdxfer">\u2194 Transfer selected (<b id="cxdn2">${CXDS.sel.size}</b>)</button><button class="red" data-a="cxddel">\u{1F5D1} Delete selected (<b id="cxdn">${CXDS.sel.size}</b>)</button></div>` : ""}
+  ${body || '<p class="note" style="padding:8px 0">' + (all.length ? "No repeated serial matches your search." : "No repeated serial found for this window.") + "</p>"}
+  ${gs.length > shown.length ? `<div class="row" style="margin-top:10px"><button class="gry" data-a="cxdmore">Load More (+50)</button><small style="color:var(--mut)">Showing ${shown.length} of ${gs.length}</small></div>` : ""}</div>`;
+};
+function cxDupSync() {
+  document.querySelectorAll("[data-cxdk]").forEach((c) => (c.checked = CXDS.sel.has(c.dataset.cxdk)));
+  document.querySelectorAll("[data-cxdg]").forEach((c) => {
+    let g = CXDQ.last[+c.dataset.cxdg];
+    if (!g) return;
+    let ki = CXDS.keep === "new" ? g.items.length - 1 : 0;
+    c.checked = g.items.every((i, n) => n === ki || CXDS.sel.has(cxDk(i)));
+  });
+  let n = N("#cxdn");
+  n && (n.textContent = CXDS.sel.size);
+  let n2 = N("#cxdn2");
+  n2 && (n2.textContent = CXDS.sel.size);
+}
+function cxDupPick(mode) {
+  if (mode === "clear") CXDS.sel.clear();
+  else
+    CXDQ.last.forEach((g) => {
+      let ki = CXDS.keep === "new" ? g.items.length - 1 : 0;
+      g.items.forEach((i, n) => { if (mode === "all" || n !== ki) CXDS.sel.add(cxDk(i)); });
+    });
+  cxDupSync();
+}
+/* Firestore rules allow at most 20 document look-ups per batch, so every batch is kept small. */
+var CXBATCH = 5, CXXS = new Set();
+var cxPlain = (o) => { let p = {}; for (let k in o) { let v = o[k]; p[k] = v && typeof v.toDate === "function" ? v.toDate() : v; } return p; };
+var cxKeyParse = (k) => { let p = k.indexOf("|"); return { t: k.slice(0, p), idv: k.slice(p + 1) }; };
+/* read the exact current server copy of every entry (the archive copy must match it word for word) */
+async function cxFresh(items) {
+  let out = [];
+  for (let i = 0; i < items.length; i += 25) {
+    let part = items.slice(i, i + 25),
+      res = await Promise.all(part.map((x) => Da(H(O, E[x.t].col, x.idv)).catch(() => null)));
+    res.forEach((s, n) => { if (s && s.exists()) out.push({ ...part[n], data: s.data() }); });
+  }
+  return out;
+}
+function cxDropLocal(done) {
+  let gone = new Set(done.map((x) => x.t + "|" + x.idv));
+  [...new Set(done.map((x) => x.t))].forEach((t) => {
+    U[t].rows = U[t].rows.filter((r) => !gone.has(t + "|" + r.id));
+    U[t].search && (U[t].search.rows = U[t].search.rows.filter((r) => !gone.has(t + "|" + r.id)));
+    U[t].cx && cxSave(E[t].col, cxState(E[t].col), U[t].rows).catch(() => {});
+  });
+  gone.forEach((k) => { CXDS.sel.delete(k); CXXS.delete(k); });
+}
+async function cxDupDel() {
+  if (!vt()) return;
+  let items = [];
+  for (let k of CXDS.sel) { let { t, idv } = cxKeyParse(k); if (E[t] && idv && Ot(t, "d")) items.push({ t, idv }); }
+  if (!items.length) return R("Tick at least one entry first.");
+  if (!(await ie("Permanently delete " + items.length + " selected entries?\nA safety copy of each is kept in the deleted-entries archive (the Owner can restore it).", { ok: "Delete", danger: true }))) return;
+  R("Deleting " + items.length + " entries\u2026");
+  let fresh;
+  try { fresh = await cxFresh(items); } catch (e) { return J(e); }
+  let done = [];
+  for (let i = 0; i < fresh.length; i += CXBATCH) {
+    let part = fresh.slice(i, i + CXBATCH), b = uu(O);
+    part.forEach(({ t, idv, data }) => {
+      b.set(H(O, "deleted_entries", E[t].col + "__" + idv), { ...data, _collection: E[t].col, _docId: idv, _deletedBy: _.uid, _deletedByName: _.name, _deletedAt: $e() });
+      b.delete(H(O, E[t].col, idv));
+    });
+    try { await Ue(b.commit(), 60000); done.push(...part); } catch (e) { J(e); break; }
+    if (fresh.length > CXBATCH && (i / CXBATCH) % 10 === 9) R("Deleted " + done.length + " of " + fresh.length + "\u2026");
+  }
+  if (done.length) {
+    cxDropLocal(done);
+    R(done.length + " entries deleted (safety copies archived)");
+    F("Bulk deleted duplicate entries", done.length + " entries");
+  }
+  z();
+}
+
+/* ---------- transfer entries to another section of the SAME location (admin only) ---------- */
+function cxMapDoc(data, st, tt) {
+  let o = { ...data }, sk = y0(st), tk = y0(tt), sd = E[st].fields[0][0], td = E[tt].fields[0][0], ed = data.entryDate || eu(data);
+  if (sk && tk && sk !== tk && o[sk] !== void 0 && (o[tk] === void 0 || o[tk] === "")) { o[tk] = o[sk]; delete o[sk]; }
+  if (sd !== td && (o[td] === void 0 || o[td] === "")) { o[td] = ed; delete o[sd]; }
+  o.module = tt; o.loc = E[tt].loc; o.entryDate = ed;
+  return o;
+}
+function cxXferOpen(keys) {
+  if (!vt()) return;
+  let items = [];
+  [...keys].forEach((k) => { let { t, idv } = cxKeyParse(k); if (E[t] && idv) items.push({ t, idv }); });
+  if (!items.length) return R("Tick at least one entry first.");
+  let locs = [...new Set(items.map((x) => E[x.t].loc))];
+  if (locs.length > 1) return R("The ticked entries belong to different locations. Transfer works only inside one location - tick entries of one location.");
+  let L = W.find((l) => l.id === locs[0]);
+  if (!L) return;
+  let srcs = [...new Set(items.map((x) => x.t))], m = N("#modal"), n = items.length;
+  m.innerHTML = `<div class="box" style="width:560px"><h2 style="color:var(--acc);margin-bottom:8px">\u2194 Transfer ${n} entr${n === 1 ? "y" : "ies"}</h2>
+  <p class="note">Location: <b>${A(L.ic + " " + L.menu)}</b> (stays the same \u2014 transfer is possible only between sections of this location).<br>From: <b>${srcs.map((t) => A(E[t].title)).join(", ")}</b></p>
+  <label>Move to section</label><select id="xf_t">${L.mods.filter((x) => E[x]).map((x) => `<option value="${A(x)}" ${srcs.length === 1 && srcs[0] === x ? "disabled" : ""}>${E[x].ic} ${A(E[x].title)}</option>`).join("")}</select>
+  <p class="note">Serial number and date are mapped to the matching columns of the new section. Date, serial, user and added-on time are kept. Columns that the new section does not have stay saved in the entry. A safety copy of every original is stored in the deleted-entries archive. Parts / inventory are not changed (same location).</p>
+  <div class="row"><button id="xf_go">Transfer now</button><button class="gry" id="pc">Cancel</button></div></div>`;
+  m.onchange = null; m.oninput = null;
+  m.classList.remove("hide");
+  N("#pc").onclick = () => m.classList.add("hide");
+  N("#xf_go").onclick = async () => {
+    let tt = N("#xf_t").value;
+    N("#xf_go").disabled = true;
+    m.classList.add("hide");
+    await cxXferRun(items, tt);
+  };
+}
+async function cxXferRun(items, tt) {
+  if (!vt() || !E[tt]) return;
+  let todo = items.filter((x) => x.t !== tt && E[x.t].loc === E[tt].loc);
+  if (!todo.length) return R("Nothing to transfer \u2014 the entries are already in that section.");
+  R("Preparing transfer of " + todo.length + " entries\u2026");
+  let fresh;
+  try { fresh = await cxFresh(todo); } catch (e) { return J(e); }
+  if (!fresh.length) return R("Entries not found on the server (already moved or deleted).");
+  let done = [], tcol = E[tt].col;
+  for (let i = 0; i < fresh.length; i += CXBATCH) {
+    let part = fresh.slice(i, i + CXBATCH), b = uu(O);
+    part.forEach(({ t, idv, data }) => {
+      let scol = E[t].col, o = cxMapDoc(data, t, tt);
+      b.set(H(O, tcol, idv), { ...o, movedFrom: scol, movedBy: _.uid, movedByName: _.name, movedAt: $e(), updatedBy: _.uid, updatedByName: _.name, updatedAt: $e() });
+      b.set(H(O, "deleted_entries", scol + "__" + idv), { ...data, _collection: scol, _docId: idv, _deletedBy: _.uid, _deletedByName: _.name, _deletedAt: $e(), _movedTo: tcol });
+      b.delete(H(O, scol, idv));
+    });
+    try { await Ue(b.commit(), 60000); done.push(...part); } catch (e) { J(e); break; }
+    if (fresh.length > CXBATCH && (i / CXBATCH) % 10 === 9) R("Transferred " + done.length + " of " + fresh.length + "\u2026");
+  }
+  if (done.length) {
+    cxDropLocal(done);
+    let tr = U[tt];
+    if (tr.loaded) {
+      done.forEach(({ t, idv, data }) => {
+        let p = cxPlain(cxMapDoc(data, t, tt));
+        tr.rows.push({ id: idv, ...p, movedFrom: E[t].col, movedBy: _.uid, movedByName: _.name, movedAt: new Date(), updatedBy: _.uid, updatedByName: _.name, updatedAt: new Date() });
+      });
+      tr.cx ? tr.rows.sort(cxById) : tr.rows.sort((a, b) => cxTs(b.createdAt) - cxTs(a.createdAt));
+      tr.cx && cxSave(tcol, cxState(tcol), tr.rows).catch(() => {});
+    }
+    R(done.length + " entr" + (done.length === 1 ? "y" : "ies") + " transferred to " + E[tt].title + (done.length < fresh.length ? " (stopped early - see error)" : ""));
+    F("Transferred entries", done.length + " entries \u2192 " + gt(tt));
+  }
+  z();
+}
+
+/* ---------- 4. achievements ---------- */
+var ACH_CAT = {
+  "Quality": ["\u{1F3C5}", "#16a34a"], "Speed / TAT": ["\u26A1", "#f59e0b"], "Cost Saving": ["\u{1F4B0}", "#0891b2"], "Process": ["\u2699\uFE0F", "#2f6fb0"],
+  "Training": ["\u{1F393}", "#7c3aed"], "Safety": ["\u{1F6E1}\uFE0F", "#dc2626"], "Recognition": ["\u{1F3C6}", "#db2777"], "Infrastructure": ["\u{1F3D7}\uFE0F", "#64748b"],
+  "Other": ["\u2B50", "#ea580c"], "Center Milestone": ["\u{1F4C8}", "#0e7490"],
+};
+var CXA = { loc: "", view: "tree", cat: "", d: {} };
+var cxAchCan = (loc) => vt() || (!!_ && rl(_).flags.includes("ach_" + loc));
+var cxAc = (c) => ACH_CAT[c] || ACH_CAT.Other;
+function cxAchLoc() {
+  let ls = Ma();
+  if (!ls.length) return null;
+  let L = ls.find((l) => l.id === CXA.loc) || ls.find((l) => E[Rt] && E[Rt].loc === l.id) || ls[0];
+  CXA.loc = L.id;
+  return L;
+}
+async function cxAchLoad(loc, force) {
+  let d = CXA.d[loc] || (CXA.d[loc] = { rows: [], loaded: false, busy: false });
+  if (d.busy || (d.loaded && !force)) return;
+  d.busy = true;
+  try {
+    let s = await dl(Gn(Pe(O, "achievements"), tu("loc", "==", loc), Xn(1000)));
+    d.rows = s.docs.map((x) => ({ id: x.id, ...x.data() }));
+  } catch (e) { J(e); }
+  d.loaded = true; d.busy = false;
+  if (at === "ach") z();
+}
+function cxAchStats(L) {
+  let mods = L.mods.filter((m) => Ot(m, "v")), ready = mods.length > 0 && mods.every((m) => U[m].cx);
+  if (!ready) return { ready: false, mods, auto: [] };
+  let rows = mods.flatMap((m) => cxWinRows(m)), dates = rows.map(eu).filter(Boolean).sort(), st = cxSt(rows);
+  let auto = [1, 100, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000].filter((n) => n <= dates.length).map((n) => ({
+    id: "auto" + n, auto: true, big: n >= 1000, cat: "Center Milestone", date: dates[n - 1], num: n.toLocaleString(), unit: "entries", desc: "",
+    title: n === 1 ? "First service entry logged" : n.toLocaleString() + " service entries completed",
+  }));
+  return { ready: true, mods, total: rows.length, first: dates[0] || "", days: new Set(dates).size, st, auto };
+}
+function cxAchCard(it, can) {
+  let c = cxAc(it.cat || "Other");
+  return `<div class="ach-card${it.big ? " big" : ""}" style="--c:${c[1]}"><div class="ach-h"><span class="ach-ic">${c[0]}</span><div><b>${it.big ? "\u2B50 " : ""}${A(it.title)}</b><small>${A(it.date)} \xB7 ${A(it.cat || "Other")}</small></div></div>${it.num ? `<div class="ach-n">${A(it.num)} <span>${A(it.unit || "")}</span></div>` : ""}${it.desc ? `<p>${A(it.desc)}</p>` : ""}<div class="ach-f"><small>${it.auto ? "Auto milestone from entries" : "Added by " + A(it.createdByName || "\u2014")}</small>${can && !it.auto ? `<span><button class="gry" data-a="achedit" data-i="${A(it.id)}" title="Edit">\u270E</button><button class="red" data-a="achdel" data-i="${A(it.id)}" title="Delete">\u{1F5D1}</button></span>` : ""}</div></div>`;
+}
+function cxAchTree(items, can, start) {
+  let desc = [...items].sort((a, b) => cmpA(b, a)), html = "", yr = "";
+  desc.forEach((it, i) => {
+    let y = it.date.slice(0, 4);
+    if (y !== yr) { yr = y; html += `<div class="ach-yr"><span>${A(y)}</span></div>`; }
+    html += `<div class="ach-br ${i % 2 ? "r" : ""} ${it.big ? "ms" : ""} ${it.auto ? "au" : ""}">${cxAchCard(it, can)}</div>`;
+  });
+  return `<div class="sec"><h2>\u{1F333} Growth tree <small style="font-weight:500;color:var(--mut)">\xB7 newest at the top, roots at the bottom</small></h2><div class="ach-tree"><div class="ach-crown">\u{1F333}</div>${html}<div class="ach-root">\u{1F331} ${A(start ? "Journey started " + start : "The journey begins")}</div></div></div>`;
+}
+function cxAchPath(items, can) {
+  let asc = [...items].sort(cmpA), per = innerWidth < 700 ? 2 : 4, rows = [];
+  for (let i = 0; i < asc.length; i += per) rows.push(asc.slice(i, i + per));
+  return `<div class="sec"><h2>\u{1F6E4}\uFE0F Journey road <small style="font-weight:500;color:var(--mut)">\xB7 follow the road from the start</small></h2><div class="ach-end">\u{1F6A9} Start</div>${rows.map((r, ri) => `<div class="ach-rd ${ri % 2 ? "rev" : ""}">${r.map((it, ci) => `<div class="ach-st"><i class="ach-dot" style="background:${cxAc(it.cat || "Other")[1]}">${ri * per + ci + 1}</i>${cxAchCard(it, can)}</div>`).join("")}</div>`).join("")}<div class="ach-end">\u{1F3AF} Today \u2014 and still going</div></div>`;
+}
+function cxAchWall(items, can) {
+  let desc = [...items].sort((a, b) => cmpA(b, a));
+  return `<div class="sec"><h2>\u{1F3C6} Trophy wall</h2><div class="ach-wall">${desc.map((it) => {
+    let c = cxAc(it.cat || "Other");
+    return `<div class="ach-tr" style="--c:${c[1]}">${it.big ? '<span class="star">\u2B50</span>' : ""}<div class="tic">${c[0]}</div><b>${A(it.title)}</b>${it.num ? `<div class="tn">${A(it.num)} <small>${A(it.unit || "")}</small></div>` : ""}<small>${A(it.date)} \xB7 ${A(it.cat || "Other")}</small>${it.desc ? `<p>${A(it.desc)}</p>` : ""}<div class="ach-f"><small>${it.auto ? "Auto milestone" : A(it.createdByName || "")}</small>${can && !it.auto ? `<span><button data-a="achedit" data-i="${A(it.id)}">\u270E</button><button data-a="achdel" data-i="${A(it.id)}">\u{1F5D1}</button></span>` : ""}</div></div>`;
+  }).join("")}</div></div>`;
+}
+function cxMonthsBetween(a, b) {
+  let out = [], y = +a.slice(0, 4), m = +a.slice(5, 7);
+  while (out.length < 240) {
+    let k = y + "-" + String(m).padStart(2, "0");
+    out.push(k);
+    if (k >= b) break;
+    m++;
+    if (m > 12) { m = 1; y++; }
+  }
+  return out.slice(-36);
+}
+function cxAchGrowth(items, all) {
+  let ys = {}, cs = {};
+  items.forEach((x) => { let y = x.date.slice(0, 4); ys[y] = (ys[y] || 0) + 1; let c = x.cat || "Other"; cs[c] = (cs[c] || 0) + 1; });
+  let yl = Object.keys(ys).sort(), cl = Object.keys(cs), asc = [...items].sort(cmpA), h = "";
+  h += `<div class="g2c"><div class="sec"><h2>\u{1F4CA} Achievements per year</h2>${cxChart("achYear", { type: "bar", title: "Per year", labels: yl, series: [{ name: "Achievements", data: yl.map((y) => ys[y]), color: "#16a34a" }] }, 250)}</div>
+  <div class="sec"><h2>\u{1F369} By category</h2><div class="cxdn">${cxChart("achCat", { type: "doughnut", title: "Categories", labels: cl, data: cl.map((c) => cs[c]), colors: cl.map((c) => cxAc(c)[1]), center: { big: items.length, small: "Total" } }, 230)}${cxLegend(cl.map((c) => ({ c: cxAc(c)[1], t: c, v: cs[c] })))}</div></div></div>`;
+  if (asc.length) {
+    let ms = cxMonthsBetween(asc[0].date.slice(0, 7), asc[asc.length - 1].date.slice(0, 7)), cnt = {};
+    asc.forEach((x) => { let k = x.date.slice(0, 7); cnt[k] = (cnt[k] || 0) + 1; });
+    let run = asc.filter((x) => x.date.slice(0, 7) < ms[0]).length, cum = ms.map((k) => (run += cnt[k] || 0));
+    h += `<div class="sec"><h2>\u{1F4C8} Total achievements over time <small style="font-weight:500;color:var(--mut)">\xB7 cumulative</small></h2>${cxChart("achCum", { type: "line", title: "Cumulative", labels: ms.map(cxMonthLbl), series: [{ name: "Achievements", data: cum, color: "#0e7490" }] }, 260)}</div>`;
+  }
+  return h;
+}
+function cxAchHtml(L, d) {
+  let can = cxAchCan(L.id), stt = cxAchStats(L), v = CXA.view,
+    mine = d.rows.map((r) => ({ ...r, date: String(r.date || "").slice(0, 10) || Ll() })),
+    all = [...mine, ...stt.auto].sort(cmpA), cats = [...new Set(all.map((x) => x.cat || "Other"))];
+  if (CXA.cat && !cats.includes(CXA.cat)) CXA.cat = "";
+  let items = CXA.cat ? all.filter((x) => (x.cat || "Other") === CXA.cat) : all,
+    start = [stt.first, ...mine.map((x) => x.date)].filter(Boolean).sort()[0] || "",
+    yrs = start ? Math.max(0, (Date.now() - Date.parse(start)) / 31557600000) : 0,
+    thisY = String(new Date().getFullYear()),
+    body = !items.length
+      ? `<div class="sec cxempty">No achievements yet.${can ? " Press <b>+ Add Achievement</b> to add the first one." : " Ask the Admin to give you permission to add achievements."}</div>`
+      : v === "tree" ? cxAchTree(items, can, start) : v === "path" ? cxAchPath(items, can) : v === "wall" ? cxAchWall(items, can) : cxAchGrowth(items, all);
+  let views = [["tree", "\u{1F333} Tree"], ["path", "\u{1F6E4}\uFE0F Journey"], ["wall", "\u{1F3C6} Trophy wall"], ["grow", "\u{1F4CA} Growth"]];
+  return `${cxPrintHead("Achievements \u2014 " + L.menu, "")}
+  <div class="hero"><div><h2>\u{1F3C6} ${A(L.menu)} \u2014 Achievements</h2><p>${start ? "Everything this center has accomplished since " + A(start) : "Record what this service center has achieved"}</p></div><div class="ach-hs"><b>${all.length}</b><span>achievements</span></div></div>
+  <div class="row cxtool"><div class="tabs" style="margin:0">${Ma().map((o) => `<button class="${o.id === L.id ? "on" : ""}" data-a="achloc" data-i="${A(o.id)}">${o.ic} ${A(o.menu)}</button>`).join("")}</div><span style="flex:1"></span>${can ? '<button data-a="achadd">+ Add Achievement</button>' : '<span class="badge">View only</span>'}<button class="gry" data-a="achref">\u21BB Refresh</button><button class="grn" data-a="achcsv">Export CSV</button><button class="gry" data-a="achprint">\u{1F5A8} Print</button></div>
+  <div class="row cxtool"><div class="seg" style="margin:0">${views.map((o) => `<button class="${v === o[0] ? "on" : ""}" data-a="achview" data-i="${o[0]}">${o[1]}</button>`).join("")}</div><select data-achcat="1" style="max-width:210px"><option value="">All categories</option>${cats.map((c) => `<option ${CXA.cat === c ? "selected" : ""}>${A(c)}</option>`).join("")}</select></div>
+  <div class="cards">${M("Achievements", all.length, "g2")}${M("This year", all.filter((x) => x.date.slice(0, 4) === thisY).length)}${M("Major milestones", all.filter((x) => x.big).length, "o2")}${M("Running for", yrs >= 1 ? yrs.toFixed(1) + " yrs" : Math.round(yrs * 12) + " months")}${stt.ready ? M("Service entries so far", stt.total.toLocaleString()) + M("Resolved", stt.st.o.toLocaleString(), "g2") + M("Efficiency", cxPct(stt.st.o, stt.st.n) + "%", "g2") + M("Active days", stt.days.toLocaleString()) : ""}</div>
+  ${stt.ready ? "" : '<div class="alert cxtool">Want auto milestones (1,000th repair etc.) and service totals here? <button class="gry" data-a="achstat" style="margin-left:8px">Load center statistics</button></div>'}
+  ${body}`;
+}
+function cxAchRender() {
+  ql();
+  let t = He.view;
+  if (!t) return;
+  let L = cxAchLoc();
+  if (!L) { t.innerHTML = '<div class="sec"><h2>No location assigned</h2><p class="note">Ask the Admin to give you access to a location.</p></div>'; return; }
+  let d = CXA.d[L.id] || (CXA.d[L.id] = { rows: [], loaded: false, busy: false });
+  if (!d.loaded && !d.busy) cxAchLoad(L.id);
+  if (!d.loaded) { t.innerHTML = T1(); return; }
+  t.innerHTML = cxAchHtml(L, d);
+  cxPaint(t);
+  CXFORCE = !1;
+}
+function cxAchForm(it) {
+  let m = N("#modal"), v = it || { date: Ll(), cat: "Quality" };
+  m.innerHTML = `<div class="box" style="width:620px"><h2 style="color:var(--acc);margin-bottom:10px">${it ? "Edit" : "Add"} achievement \u2014 ${A(Vt(CXA.loc))}</h2><div class="g">
+  <div style="grid-column:1/-1"><label>Title</label><input id="ach_t" value="${A(v.title || "")}" placeholder="e.g. Reduced battery repair time to 1 day"></div>
+  <div><label>Category</label><select id="ach_c">${Object.keys(ACH_CAT).filter((c) => c !== "Center Milestone").map((c) => `<option ${v.cat === c ? "selected" : ""}>${A(c)}</option>`).join("")}</select></div>
+  <div><label>Date</label><input id="ach_d" type="date" value="${A(String(v.date || "").slice(0, 10))}"></div>
+  <div><label>Number achieved (optional)</label><input id="ach_n" value="${A(v.num || "")}" placeholder="e.g. 500"></div>
+  <div><label>Unit (optional)</label><input id="ach_u" value="${A(v.unit || "")}" placeholder="e.g. batteries repaired"></div>
+  <div style="grid-column:1/-1"><label>Details</label><textarea id="ach_x">${A(v.desc || "")}</textarea></div>
+  <div style="grid-column:1/-1"><label class="mi"><input type="checkbox" id="ach_b" ${v.big ? "checked" : ""}><span>\u2B50 Major milestone (highlighted on the tree)</span></label></div></div>
+  <div class="row" style="margin-top:12px"><button id="achsave">Save</button><button class="gry" id="pc">Cancel</button></div></div>`;
+  m.onchange = null; m.oninput = null;
+  m.classList.remove("hide");
+  N("#pc").onclick = () => m.classList.add("hide");
+  N("#achsave").onclick = async () => {
+    let title = N("#ach_t").value.trim().slice(0, 140);
+    if (!title) return R("Enter a title.");
+    let rec = { loc: CXA.loc, title, cat: N("#ach_c").value, date: N("#ach_d").value || Ll(), num: N("#ach_n").value.trim().slice(0, 30), unit: N("#ach_u").value.trim().slice(0, 40), desc: N("#ach_x").value.trim().slice(0, 1000), big: N("#ach_b").checked };
+    let idv = it ? it.id : id(), d = CXA.d[CXA.loc];
+    N("#achsave").disabled = true;
+    try {
+      if (it) {
+        await Ue(sl(H(O, "achievements", idv), { ...rec, updatedBy: _.uid, updatedByName: _.name, updatedAt: $e() }));
+        Object.assign(it, rec);
+      } else {
+        await Ue($t(H(O, "achievements", idv), { ...rec, createdBy: _.uid, createdByName: _.name, createdAt: $e() }));
+        d.rows.push({ id: idv, ...rec, createdBy: _.uid, createdByName: _.name });
+      }
+      m.classList.add("hide");
+      R("Achievement saved");
+      F((it ? "Edited" : "Added") + " achievement", Vt(CXA.loc) + ": " + title);
+      z();
+    } catch (e) { J(e); N("#achsave") && (N("#achsave").disabled = false); }
+  };
+}
+function cxAchAccess(a) {
+  return `<h3 class="sh">\u{1F3C6} Achievements \u2014 who can add / delete</h3><p class="note">Everyone who can see a location can view its Achievements. Tick the locations where this user may also <b>add, edit and delete</b> achievements.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 12px">${W.map((l) => `<label class="mi"><input type="checkbox" data-ac="f|ach_${A(l.id)}" ${a.flags.includes("ach_" + l.id) ? "checked" : ""}><span>${l.ic} ${A(l.menu)}</span></label>`).join("")}</div>`;
+}
+
+function cxXfSync() {
+  document.querySelectorAll("[data-xfk]").forEach((c) => (c.checked = CXXS.has(c.dataset.xfk)));
+  let n = N("#xfn");
+  n && (n.textContent = CXXS.size);
+}
+/* ---------- change events ---------- */
+function cxChange2(e) {
+  let d = e.dataset;
+  if (d.cxgap) { cxGapSave({ [d.cxgap]: +e.value }, d.cxgap + " -> " + e.value + " days"); return true; }
+  if (d.cxdk) { e.checked ? CXDS.sel.add(d.cxdk) : CXDS.sel.delete(d.cxdk); cxDupSync(); return true; }
+  if (d.cxdg !== void 0) {
+    let g = CXDQ.last[+d.cxdg];
+    if (g) {
+      let ki = CXDS.keep === "new" ? g.items.length - 1 : 0;
+      g.items.forEach((i, n) => { if (n !== ki) e.checked ? CXDS.sel.add(cxDk(i)) : CXDS.sel.delete(cxDk(i)); });
+    }
+    cxDupSync();
+    return true;
+  }
+  if (d.xfk) { e.checked ? CXXS.add(d.xfk) : CXXS.delete(d.xfk); cxXfSync(); return true; }
+  if (d.xfall !== void 0) { document.querySelectorAll("[data-xfk]").forEach((c) => { c.checked = e.checked; e.checked ? CXXS.add(c.dataset.xfk) : CXXS.delete(c.dataset.xfk); }); cxXfSync(); return true; }
+  if (d.cxdwin !== void 0) { CXDS.win = +e.value; CXDQ.lim = 50; z(); return true; }
+  if (d.cxdkeep !== void 0) { CXDS.keep = e.value; z(); return true; }
+  if (d.achcat !== void 0) { CXA.cat = e.value; z(); return true; }
+  return false;
+}
+
+/* ---------- handlers ---------- */
+function cxInit3() {
+  Object.assign(ge, {
+    cxdpick: (m) => cxDupPick(m),
+    cxddel: () => cxDupDel(),
+    cxdxfer: () => cxXferOpen(CXDS.sel),
+    xfall: () => { document.querySelectorAll("[data-xfk]").forEach((c) => CXXS.add(c.dataset.xfk)); cxXfSync(); },
+    xfclr: () => { CXXS.clear(); cxXfSync(); const h = N("[data-xfall]"); h && (h.checked = false); },
+    xfgo: () => cxXferOpen(CXXS),
+    cxgapall: async () => {
+      let v = +(N("#cxgapall") || {}).value || 0, m = {};
+      W.forEach((l) => l.mods.forEach((x) => { if (E[x] && cxCat(x) !== "other") m[x] = v; }));
+      await cxGapSave(m, "all locations -> " + v + " days");
+    },
+    achloc: (i) => { CXA.loc = i; CXA.cat = ""; z(); },
+    achview: (i) => { CXA.view = i; z(); },
+    achadd: () => { cxAchCan(CXA.loc) && cxAchForm(null); },
+    achedit: (i) => {
+      let it = (CXA.d[CXA.loc] || { rows: [] }).rows.find((r) => r.id === i);
+      it && cxAchCan(CXA.loc) && cxAchForm(it);
+    },
+    achdel: async (i) => {
+      if (!cxAchCan(CXA.loc)) return;
+      let d = CXA.d[CXA.loc], it = d && d.rows.find((r) => r.id === i);
+      if (!it || !(await ie('Delete achievement "' + it.title + '"?'))) return;
+      try {
+        await Ue(mS(H(O, "achievements", i)));
+        d.rows = d.rows.filter((r) => r.id !== i);
+        R("Achievement deleted");
+        F("Deleted achievement", Vt(CXA.loc) + ": " + it.title);
+        z();
+      } catch (e) { J(e); }
+    },
+    achref: () => cxAchLoad(CXA.loc, true),
+    achstat: async () => {
+      let L = cxAchLoc();
+      if (!L) return;
+      R("Loading center statistics\u2026");
+      await cxLoadMods(L.mods.filter((m) => Ot(m, "v")), false);
+      z();
+    },
+    achcsv: () => {
+      let d = CXA.d[CXA.loc];
+      if (!d) return;
+      let r = [["Date", "Category", "Title", "Number", "Unit", "Details", "Milestone", "Added by"]];
+      [...d.rows].sort(cmpA).forEach((x) => r.push([String(x.date || "").slice(0, 10), x.cat || "", x.title || "", x.num || "", x.unit || "", x.desc || "", x.big ? "Yes" : "", x.createdByName || ""]));
+      cxCsv(r, "achievements_" + CXA.loc);
+      R("Exported");
+    },
+    achprint: () => window.print(),
+  });
+}
+
+/* ---------- hook into existing functions (runtime wrappers) ---------- */
+{
+  let _Hv = Hv;
+  Hv = async function (t, e, a, l, n) { await cxDupGuard(t, e, a, l); return _Hv(t, e, a, l, n); };
+  let _y1 = y1;
+  y1 = function (t) {
+    let h = _y1(t);
+    if (!vt()) return h;
+    let bar = `<div class="row cxtool cxbulk"><b style="color:var(--acc)">Admin tools</b><button class="gry" data-a="xfall">\u2611 Select all shown</button><button class="gry" data-a="xfclr">Clear</button><span style="flex:1"></span><button data-a="xfgo">\u2194 Transfer selected (<b id="xfn">${CXXS.size}</b>)</button></div>`;
+    h = h.replace('<div class="tw"><table><thead><tr><th>Sr. No.</th>', bar + '<div class="tw"><table><thead><tr><th><input type="checkbox" data-xfall="1" title="Tick every row shown"></th><th>Sr. No.</th>');
+    return h.replace(/<tr><td>(\d+)<\/td>([\s\S]*?)<\/tr>/g, (m, a, b) => {
+      let mm = b.match(/data-a="ed" data-i="([^"]+)"/) || b.match(/data-a="del" data-i="([^"]+)"/);
+      if (!mm) return m;
+      let k = t + "|" + mm[1];
+      return `<tr><td><input type="checkbox" data-xfk="${A(k)}" ${CXXS.has(k) ? "checked" : ""}></td><td>${a}</td>${b}</tr>`;
+    });
+  };
+  let _b1 = b1;
+  b1 = function () { return (vt() ? cxSetExtra() : "") + _b1(); };
+  let _z = z;
+  z = function () { if (_ && at === "ach") { cxAchRender(); return; } return _z.apply(this, arguments); };
+  let _c1 = c1;
+  c1 = function () {
+    let s = _c1();
+    try {
+      if (_ && Ma().length) {
+        let i = s.items.findIndex((x) => x.id === "inv");
+        s.items.splice(i >= 0 ? i + 1 : s.items.length, 0, { id: "ach", ic: "\u{1F3C6}", label: "Achievements" });
+        if (at === "ach") s.title = "\u{1F3C6} Achievements";
+      }
+    } catch (e) {}
+    return s;
+  };
+  let _Nb = Nb;
+  Nb = function () {
+    let el = _Nb();
+    try {
+      let sh = pt.shell;
+      if (!el || !sh || !sh.items.some((x) => x.id === "ach")) return el;
+      let top = [...el.props.children], si = top.findIndex((c) => c && c.props && c.props.id === "side");
+      if (si < 0) return el;
+      let side = top[si], sk = [...side.props.children], ii = sk.findIndex((c) => c && c.props && c.props.id === "inv");
+      ii = ii < 0 ? sk.length - 1 : ii;
+      let go = () => { Nt.nav("ach"); let o = document.getElementById("ov"); o && !o.classList.contains("hide") && o.click(); };
+      sk.splice(ii + 1, 0, w.jsx("a", { className: sh.view === "ach" ? "on" : "", role: "button", tabIndex: 0, onClick: go, onKeyDown: (ev) => { ev.key === "Enter" && go(); }, children: "\u{1F3C6} Achievements" }, "ach"));
+      top[si] = Et.cloneElement(side, { children: sk });
+      return Et.cloneElement(el, { children: top });
+    } catch (e) { return el; }
+  };
+  let _cah = cxAccessHtml;
+  cxAccessHtml = function (a, e) { return _cah(a, e) + cxAchAccess(a); };
+  let _cc = cxChange;
+  cxChange = function (e) { return cxChange2(e) || _cc(e); };
+  let _ci2 = cxInit2;
+  cxInit2 = function () { _ci2(); cxInit3(); };
+  let _coa = cxOnAuth;
+  cxOnAuth = function () { _coa(); CXA.d = {}; CXA.cat = ""; CXDS.sel.clear(); CXXS.clear(); };
+}
 
 </script>
 </body></html>
