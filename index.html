@@ -433,6 +433,34 @@ tbody tr:hover{background:var(--soft)}
 
 .tw input[type=checkbox]{width:16px;height:16px;margin:0;padding:0;accent-color:var(--acc2)}
 
+/* ===== v3: sticky sidebar, hide menu, reports ===== */
+.hb2{display:none;background:var(--card);border:1px solid var(--line);width:42px;height:42px;font-size:20px;color:var(--ink);margin-right:12px;padding:0}
+[data-theme=dark] .hb2{background:#1d2c47;color:#fff}
+@media(min-width:801px){
+ #app{align-items:flex-start}
+ .side{position:sticky;top:0;height:100vh;height:100dvh;align-self:flex-start;overflow-y:auto}
+ .hb2{display:inline-flex;align-items:center;justify-content:center}
+ body.side-off .side{display:none}
+}
+.rp-c{cursor:pointer;color:var(--acc2);font-weight:700}
+.rp-c:hover{background:var(--soft);text-decoration:underline}
+.rp-k{cursor:pointer}.rp-k small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.rp-d{font-size:11px;font-weight:700;margin-left:3px}.rp-up{color:#16a34a}.rp-dn{color:#dc2626}.rp-new{color:#7c3aed}.rp-e{color:var(--mut);font-weight:600}
+.tw tbody tr.rp-gt td{background:#eaf0f7;font-weight:800}
+[data-theme=dark] .tw tbody tr.rp-gt td{background:#1a2740}
+canvas[data-cx^="rp|"]{cursor:pointer}
+#cxprint{display:none}
+@page rep{size:A4 landscape;margin:10mm}
+@media print{
+ body.cx-printing>*:not(#cxprint){display:none!important}
+ body.cx-printing #cxprint{display:block!important;page:rep}
+ #cxprint table{font-size:8.5px}
+ #cxprint .rp-c{color:#000}
+ #cxprint img{max-width:100%}
+}
+
+html::after{content:"Version 23-Dec FINAL";position:fixed;right:8px;bottom:6px;z-index:999;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:4px 8px;border-radius:6px;pointer-events:none}
+@media print{html::after{display:none}}
 </style></head><body>
 <div id="root"></div>
 <noscript><p style="padding:24px;font-family:sans-serif">Please enable JavaScript to use this application.</p></noscript>
@@ -1453,7 +1481,7 @@ function od() {
             if ((X.from && c < X.from) || (X.to && c > X.to)) continue;
             let s = C1(u);
             if (X.st && X.st !== s) continue;
-            let f = O1(u);
+            let f = O1(u) || String(u[cxBkSerialKey(n)] || "").trim();
             (a && !f.replace(/\s+/g, "").toUpperCase().startsWith(a)) ||
               (e && !f.toLowerCase().includes(e)) ||
               t.push({ p: u, k: n, loc: l.id, cat: i, sr: f, st: s, pf: D1(f, X.len) });
@@ -3637,7 +3665,7 @@ var Ub,
           .toUpperCase();
         return a ? a.slice(0, e) : "(no serial)";
       }),
-      (z1 = (t) => cxCat(t)),
+      (z1 = (t) => (E[t].sec ? "other" : cxCat(t))),
       (C1 = (t) => (cu(t) ? "f" : es(t) ? "o" : "p")),
       (M1 = (t) => (t >= 70 ? "lo" : t >= 40 ? "mid" : "hi")),
       (Me = (t) => {
@@ -6375,8 +6403,10 @@ function cxSync(t, force) {
         fromCache = await cxLoadCache(col, st, u);
         if (fromCache) { Object.assign(u, { loaded: true, more: false, full: true, err: false, cx: true }); z(); }
       }
-      if (fromCache && !force) return;
-      let full = !u.cx || !st.srv || (u.rows.length <= 20000 && Date.now() - st.fullAt > CX_FULL_EVERY), rows = u.rows, maxSrv = st.srv;
+      /* admin: saved data older than 5 minutes is topped up with only the changes from the server */
+      let quick = fromCache && !force && vt() && Date.now() - (st.at || 0) > 3e5;
+      if (fromCache && !force && !quick) return;
+      let full = !u.cx || !st.srv || (!quick && u.rows.length <= 20000 && Date.now() - st.fullAt > CX_FULL_EVERY), rows = u.rows, maxSrv = st.srv;
       if (!full) { let r = await cxInc(col, st, rows, st.srv); if (r.ok) { rows = r.rows; maxSrv = r.srv; } else full = true; }
       if (full) {
         let f = await cxFull(col, st, false);
@@ -6403,7 +6433,7 @@ function cxSync(t, force) {
 window.addEventListener("beforeprint", () => document.querySelectorAll(".cxdd").forEach((d) => (d.open = !0)));
 
 
-/* CRM ADD-ON v2 */
+/* CRM ADD-ON v3 */
 
 /* ---------- helpers ---------- */
 var CXGAPS = [[0, "Same day only (default)"], [2, "After 2 days"], [3, "After 3 days"], [7, "After 1 week"], [14, "After 2 weeks"], [30, "After 1 month"], [60, "After 2 months"], [90, "After 3 months"], [180, "After 6 months"], [365, "After 1 year"]];
@@ -6453,13 +6483,18 @@ function cxDupShow(msg, err) {
   b.textContent = msg;
 }
 async function cxDupGuard(t, e, a, l) {
-  let key = y0(t);
-  if (!key || !E[t] || cxCat(t) === "other") return;
-  let sr = String(a[key] || "").trim();
-  if (!sr) return;
-  let date = a.entryDate || eu(a);
-  if (l && cxNs(l[key]) === cxNs(sr) && eu(l) === date) return;
-  let res = await cxDupFind(t, sr, date, e), m = cxDupMsg(res, sr);
+  let bad = cxWrongMsg(t, a, l);
+  if (bad) { cxDupShow(bad, true); throw { code: "Not saved - " + bad }; }
+  let m = "";
+  try {
+    let key = y0(t);
+    if (!key || !E[t] || cxCat(t) === "other") return;
+    let sr = String(a[key] || "").trim();
+    if (!sr) return;
+    let date = a.entryDate || eu(a);
+    if (l && cxNs(l[key]) === cxNs(sr) && eu(l) === date) return;
+    m = cxDupMsg(await cxDupFind(t, sr, date, e), sr);
+  } catch (err) { return; }
   if (m) { cxDupShow(m, true); throw { code: "Not saved - " + m }; }
 }
 function cxDupLive() {
@@ -6596,18 +6631,47 @@ function cxDupPick(mode) {
   cxDupSync();
 }
 /* Firestore rules allow at most 20 document look-ups per batch, so every batch is kept small. */
-var CXBATCH = 5, CXXS = new Set();
+var CXBATCH = 3, CXXS = new Set();
 var cxPlain = (o) => { let p = {}; for (let k in o) { let v = o[k]; p[k] = v && typeof v.toDate === "function" ? v.toDate() : v; } return p; };
 var cxKeyParse = (k) => { let p = k.indexOf("|"); return { t: k.slice(0, p), idv: k.slice(p + 1) }; };
 /* read the exact current server copy of every entry (the archive copy must match it word for word) */
 async function cxFresh(items) {
   let out = [];
+  out.gone = [];
+  out.unread = 0;
   for (let i = 0; i < items.length; i += 25) {
     let part = items.slice(i, i + 25),
       res = await Promise.all(part.map((x) => Da(H(O, E[x.t].col, x.idv)).catch(() => null)));
-    res.forEach((s, n) => { if (s && s.exists()) out.push({ ...part[n], data: s.data() }); });
+    res.forEach((s, n) => {
+      if (s && s.exists()) out.push({ ...part[n], data: s.data() });
+      else if (s && !(s.metadata && s.metadata.fromCache)) out.gone.push(part[n]);
+      else out.unread++;
+    });
   }
   return out;
+}
+/* commit in small batches; if a batch is refused, retry its entries one by one so one bad entry cannot stop the rest */
+async function cxCommit(list, add, verb) {
+  let done = [], failed = [], err = null, streak = 0, next = 50;
+  let run = async (part) => {
+    let b = uu(O);
+    part.forEach((x) => add(b, x));
+    await Ue(b.commit(), 60000);
+    done.push(...part);
+    streak = 0;
+  };
+  for (let i = 0; i < list.length && streak < 10; i += CXBATCH) {
+    let part = list.slice(i, i + CXBATCH);
+    try { await run(part); }
+    catch (e) {
+      for (let x of part) {
+        try { await run([x]); }
+        catch (e2) { err = e2; failed.push(x); if (++streak >= 10) break; }
+      }
+    }
+    if (done.length >= next) { R(verb + " " + done.length + " of " + list.length + "\u2026"); next += 50; }
+  }
+  return { done, failed, err, left: list.length - done.length };
 }
 function cxDropLocal(done) {
   let gone = new Set(done.map((x) => x.t + "|" + x.idv));
@@ -6627,21 +6691,15 @@ async function cxDupDel() {
   R("Deleting " + items.length + " entries\u2026");
   let fresh;
   try { fresh = await cxFresh(items); } catch (e) { return J(e); }
-  let done = [];
-  for (let i = 0; i < fresh.length; i += CXBATCH) {
-    let part = fresh.slice(i, i + CXBATCH), b = uu(O);
-    part.forEach(({ t, idv, data }) => {
-      b.set(H(O, "deleted_entries", E[t].col + "__" + idv), { ...data, _collection: E[t].col, _docId: idv, _deletedBy: _.uid, _deletedByName: _.name, _deletedAt: $e() });
-      b.delete(H(O, E[t].col, idv));
-    });
-    try { await Ue(b.commit(), 60000); done.push(...part); } catch (e) { J(e); break; }
-    if (fresh.length > CXBATCH && (i / CXBATCH) % 10 === 9) R("Deleted " + done.length + " of " + fresh.length + "\u2026");
-  }
-  if (done.length) {
-    cxDropLocal(done);
-    R(done.length + " entries deleted (safety copies archived)");
-    F("Bulk deleted duplicate entries", done.length + " entries");
-  }
+  fresh.gone.length && cxDropLocal(fresh.gone);
+  let { done, err, left } = await cxCommit(fresh, (b, { t, idv, data }) => {
+    b.set(H(O, "deleted_entries", E[t].col + "__" + idv), { ...data, _collection: E[t].col, _docId: idv, _deletedBy: _.uid, _deletedByName: _.name, _deletedAt: $e() });
+    b.delete(H(O, E[t].col, idv));
+  }, "Deleted");
+  done.length && cxDropLocal(done);
+  done.length && F("Bulk deleted duplicate entries", done.length + " entries");
+  err && J(err);
+  R(done.length + " entries deleted" + (left ? ", " + left + " could NOT be deleted" : "") + (fresh.gone.length ? ", " + fresh.gone.length + " were already removed (screen updated)" : ""));
   z();
 }
 
@@ -6685,34 +6743,27 @@ async function cxXferRun(items, tt) {
   R("Preparing transfer of " + todo.length + " entries\u2026");
   let fresh;
   try { fresh = await cxFresh(todo); } catch (e) { return J(e); }
-  if (!fresh.length) return R("Entries not found on the server (already moved or deleted).");
-  let done = [], tcol = E[tt].col;
-  for (let i = 0; i < fresh.length; i += CXBATCH) {
-    let part = fresh.slice(i, i + CXBATCH), b = uu(O);
-    part.forEach(({ t, idv, data }) => {
-      let scol = E[t].col, o = cxMapDoc(data, t, tt);
-      b.set(H(O, tcol, idv), { ...o, movedFrom: scol, movedBy: _.uid, movedByName: _.name, movedAt: $e(), updatedBy: _.uid, updatedByName: _.name, updatedAt: $e() });
-      b.set(H(O, "deleted_entries", scol + "__" + idv), { ...data, _collection: scol, _docId: idv, _deletedBy: _.uid, _deletedByName: _.name, _deletedAt: $e(), _movedTo: tcol });
-      b.delete(H(O, scol, idv));
-    });
-    try { await Ue(b.commit(), 60000); done.push(...part); } catch (e) { J(e); break; }
-    if (fresh.length > CXBATCH && (i / CXBATCH) % 10 === 9) R("Transferred " + done.length + " of " + fresh.length + "\u2026");
-  }
+  fresh.gone.length && cxDropLocal(fresh.gone);
+  let tcol = E[tt].col;
+  let { done, err, left } = await cxCommit(fresh, (b, { t, idv, data }) => {
+    let scol = E[t].col, o = cxMapDoc(data, t, tt);
+    b.set(H(O, tcol, idv), { ...o, movedFrom: scol, movedBy: _.uid, movedByName: _.name, movedAt: $e(), updatedBy: _.uid, updatedByName: _.name, updatedAt: $e() });
+    b.set(H(O, "deleted_entries", scol + "__" + idv), { ...data, _collection: scol, _docId: idv, _deletedBy: _.uid, _deletedByName: _.name, _deletedAt: $e(), _movedTo: tcol });
+    b.delete(H(O, scol, idv));
+  }, "Transferred");
   if (done.length) {
     cxDropLocal(done);
-    let tr = U[tt];
-    if (tr.loaded) {
-      done.forEach(({ t, idv, data }) => {
-        let p = cxPlain(cxMapDoc(data, t, tt));
-        tr.rows.push({ id: idv, ...p, movedFrom: E[t].col, movedBy: _.uid, movedByName: _.name, movedAt: new Date(), updatedBy: _.uid, updatedByName: _.name, updatedAt: new Date() });
-      });
-      tr.cx ? tr.rows.sort(cxById) : tr.rows.sort((a, b) => cxTs(b.createdAt) - cxTs(a.createdAt));
-      tr.cx && cxSave(tcol, cxState(tcol), tr.rows).catch(() => {});
-    }
-    R(done.length + " entr" + (done.length === 1 ? "y" : "ies") + " transferred to " + E[tt].title + (done.length < fresh.length ? " (stopped early - see error)" : ""));
     F("Transferred entries", done.length + " entries \u2192 " + gt(tt));
   }
+  /* re-read the sections from the server so lists and charts show what is really saved */
+  for (let t of new Set([tt, ...todo.map((x) => x.t)])) await cxSync(t, true);
   z();
+  let msg = done.length + " entries transferred to " + E[tt].title;
+  if (fresh.gone.length) msg += ". " + fresh.gone.length + " pehle hi hat chuki thi (screen se hata di)";
+  if (left || fresh.unread) {
+    msg += ". " + (left + fresh.unread) + " transfer NAHI hui" + (err ? " - " + (err.code || err.message) : "");
+    await ie(msg + (err && String(err.code).includes("permission") ? "\n\nNayi firestore.rules Firebase Console me Publish karein, phir dobara try karein." : "\n\nInternet check karke dobara try karein."), { ok: "OK" });
+  } else R(msg);
 }
 
 /* ---------- 4. achievements ---------- */
@@ -6882,6 +6933,7 @@ function cxXfSync() {
 }
 /* ---------- change events ---------- */
 function cxChange2(e) {
+  if (cxChange3(e)) return true;
   let d = e.dataset;
   if (d.cxgap) { cxGapSave({ [d.cxgap]: +e.value }, d.cxgap + " -> " + e.value + " days"); return true; }
   if (d.cxdk) { e.checked ? CXDS.sel.add(d.cxdk) : CXDS.sel.delete(d.cxdk); cxDupSync(); return true; }
@@ -6953,7 +7005,728 @@ function cxInit3() {
     },
     achprint: () => window.print(),
   });
+  cxInit4();
 }
+
+/* =================== v3 : data window, All Reports (part A: helpers, loading) =================== */
+var cxDM = () => +((lt.meta || {}).dashMonths) || 0;
+var cxDMStart = () => { let m = cxDM(); if (!m) return 0; let d = new Date(); return new Date(d.getFullYear(), d.getMonth() - m, 1).getTime(); };
+var CXDMS = [[0, "All time (default)"], [36, "Last 36 months"], [24, "Last 24 months"], [12, "Last 12 months"], [6, "Last 6 months"], [3, "Last 3 months"]];
+async function cxDmSave(v) {
+  if (!vt()) return;
+  try {
+    await Ue($t(H(O, "config", "meta"), { dashMonths: v }, { merge: !0 }));
+    lt.meta = { ...(lt.meta || {}), dashMonths: v };
+    CXS = {};
+    for (let t in U) Object.assign(U[t], { rows: [], cur: null, more: !1, loaded: !1, full: !1, cx: !1 });
+    R("Dashboard data window saved");
+    F("Changed dashboard data window", v ? "last " + v + " months" : "all time");
+    Na("dash");
+  } catch (e) { J(e); }
+}
+function cxSetExtra2() {
+  return `<div class="sec"><h2>\u{1F4E1} Firebase load control</h2>
+  <p class="note">Dashboards read entries from Firebase once and then keep them on the device (only new / changed entries are read afterwards). With a very large database you can limit how far back the dashboards read. <b>All Reports</b> always reads only the months it needs. Free (Spark) plan limit: 50,000 reads / day. Recommended once you pass about 30,000 entries: <b>Last 12 months</b>. Older entries stay safe in the database.</p>
+  <div class="row"><label style="margin:0">Dashboard data window</label><select data-cxdm="1" style="max-width:260px">${CXDMS.map((o) => `<option value="${o[0]}" ${cxDM() === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select></div></div>`;
+}
+
+/* ---------- helpers ---------- */
+var cxShiftM = (ym, k) => { let y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + k; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + "-" + String(m + 1).padStart(2, "0"); };
+var cxLastD = (ym) => new Date(+ym.slice(0, 4), +ym.slice(5, 7), 0).getDate();
+var cxFmtD = (d) => +d.slice(8, 10) + " " + CXMN[+d.slice(5, 7) - 1];
+var cxMLab = (ym) => CXMN[+ym.slice(5, 7) - 1] + " " + ym.slice(0, 4);
+var cxRng = (a, b) => +a.slice(8, 10) + "-" + +b.slice(8, 10) + " " + CXMN[+b.slice(5, 7) - 1];
+var cxAgg = (l) => { let o = 0, f = 0; l.forEach((i) => { if (i.st === "o") o++; else if (i.st === "f") f++; }); return { n: l.length, o, f, p: l.length - o - f }; };
+var cxEffS = (a) => (a.n ? Math.round((a.o / a.n) * 100) + "%" : "-");
+var cxTog = (arr, v, on) => { let i = arr.indexOf(v); if (on && i < 0) arr.push(v); if (!on && i >= 0) arr.splice(i, 1); };
+function cxDelta(cur, prev) {
+  if (!prev) return cur > 0 ? ' <small class="rp-d rp-new">NEW</small>' : ' <small class="rp-d">-</small>';
+  let d = cur - prev;
+  if (!d) return ' <small class="rp-d">-</small>';
+  let up = d > 0, ar = up ? "\u25B2" : "\u25BC", c = up ? "rp-up" : "rp-dn";
+  if (prev < 10) return ` <small class="rp-d ${c}">${ar} ${up ? "+" : ""}${d}</small>`;
+  return ` <small class="rp-d ${c}">${ar} ${Math.round((Math.abs(d) / prev) * 1000) / 10}%</small>`;
+}
+function cxDeltaPts(c, p) {
+  if (!c.n || !p.n) return ' <small class="rp-d">-</small>';
+  let d = Math.round((c.o / c.n) * 100) - Math.round((p.o / p.n) * 100);
+  if (!d) return ' <small class="rp-d">-</small>';
+  return ` <small class="rp-d ${d > 0 ? "rp-up" : "rp-dn"}">${d > 0 ? "\u25B2" : "\u25BC"} ${Math.abs(d)} pts</small>`;
+}
+function cxRepType(t) {
+  let c = cxCat(t);
+  if (!E[t].sec) { if (c === "battery") return "Battery"; if (c === "charger") return "Charger"; }
+  return String(E[t].title).replace(/\s*(repair|section)s?\s*$/i, "").trim() || E[t].title;
+}
+var cxRepColor = (tp, i) => (tp === "Battery" ? "#2f6fb0" : tp === "Charger" ? "#f59e0b" : CXPAL[(2 + i) % CXPAL.length]);
+
+/* ---------- state ---------- */
+var CXREP = {
+  f: { date: "", months: 4, loc: [], type: [], user: [], status: "all" },
+  show: { kpi: 1, utbl: 1, msum: 1, mtype: 1, cmt: 1, cter: 1, lmon: 1, cml: 1, csh: 1, cust: 1 },
+  cust: { metric: "n", group: "month", split: "none", chart: "bar", period: "win" },
+  init: false, ready: false, busy: false, tried: false, err: "", open: false, sig: "", at: 0,
+  scope: [], locs: [], users: {}, src: {}, pendRaw: [], pendC: null, tot: {}, after: {}, items: [], pf: [], specs: [], drill: null, rd: "", start: "", sumRows: [], types: [],
+};
+var CXRC = {}, CXREPCLK = {}, CXEJ = null;
+var CXREP_SH = [["kpi", "\u{1F4CA}", "Summary cards"], ["utbl", "\u{1F465}", "Location & user table"], ["msum", "\u{1F4DD}", "Monthly summary"], ["mtype", "\u{1F4C5}", "Month & type table"], ["cmt", "\u{1F4C8}", "Chart: month \xD7 type"], ["cter", "\u{1F4CA}", "Chart: entries vs repaired"], ["lmon", "\u{1F4CD}", "Location monthly table"], ["cml", "\u{1F4C8}", "Chart: month \xD7 location"], ["csh", "\u{1F369}", "Type & location share"], ["cust", "\u{1F39B}\uFE0F", "Custom chart builder"]];
+function cxRepSave() { try { localStorage.setItem("cx_rep_v1", JSON.stringify({ f: CXREP.f, show: CXREP.show, cust: CXREP.cust })); } catch (e) {} }
+function cxRepRestore() {
+  try {
+    let j = JSON.parse(localStorage.getItem("cx_rep_v1") || "null");
+    if (j) { Object.assign(CXREP.f, j.f || {}); Object.assign(CXREP.show, j.show || {}); Object.assign(CXREP.cust, j.cust || {}); }
+  } catch (e) {}
+  ["loc", "type", "user"].forEach((k) => { if (!Array.isArray(CXREP.f[k])) CXREP.f[k] = []; });
+}
+function cxRepDate() { let d = CXREP.f.date; return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : cxDay(Date.now() - 864e5); }
+function cxRepMonths() { return Math.min(12, Math.max(2, +CXREP.f.months || 4)); }
+function cxRepStart() { return cxShiftM(cxRepDate().slice(0, 7), -cxRepMonths()) + "-01"; }
+function cxRepSig() { return JSON.stringify([cxRepDate(), cxRepMonths(), CXREP.f.loc, CXREP.f.type, cxDM()]); }
+function cxRepScope() {
+  let f = CXREP.f, out = [];
+  for (let L of Ma()) {
+    if (f.loc.length && !f.loc.includes(L.id)) continue;
+    for (let t of L.mods) {
+      if (!E[t] || !Ot(t, "v")) continue;
+      if (f.type.length && !f.type.includes(cxRepType(t))) continue;
+      out.push({ L, t });
+    }
+  }
+  return out;
+}
+var cxMaxTs = (rows) => rows.reduce((m, r) => Math.max(m, cxTs(r.createdAt), cxTs(r.updatedAt)), 0);
+/* rows of one section for the report window. Reads only the needed months and keeps them on this device. */
+async function cxRepSection(t, startMs, force) {
+  let col = E[t].col, key = "rep|" + (_ ? _.uid : "x") + "|" + col + "|m" + cxDM();
+  if (U[t].cx && U[t].full && !cxDM()) return U[t].rows;
+  let c = CXRC[col];
+  if (!c) {
+    let s = await cxGet(key);
+    if (s && s.v === 1 && Array.isArray(s.rows)) c = CXRC[col] = { rows: s.rows, start: s.start, last: s.last, checked: 0 };
+  }
+  let now = Date.now();
+  if (c && c.start <= startMs && !force && now - c.checked < 45000) return c.rows;
+  if (!c || c.start > startMs) {
+    let rows = await cxFetchSince(col, "createdAt", startMs);
+    c = CXRC[col] = { rows, start: startMs, last: Math.max(cxMaxTs(rows), startMs), checked: now };
+  } else {
+    let since = c.last - CX_SKEW, [a, b] = await Promise.all([cxFetchSince(col, "createdAt", since), cxFetchSince(col, "updatedAt", since)]),
+      map = new Map(c.rows.map((r) => [r.id, r]));
+    for (let r of [...a, ...b]) map.set(r.id, r);
+    let inWin = () => [...map.values()].filter((r) => cxTs(r.createdAt) >= c.start),
+      rows = inWin(),
+      n = (await Zb(Gn(Pe(O, col), tu("createdAt", ">=", Zv.fromDate(new Date(c.start)))))).data().count;
+    if (n !== rows.length) {
+      await cxTomb(col, c.last - 864e5, map);
+      rows = inWin();
+      if (n !== rows.length) rows = await cxFetchSince(col, "createdAt", c.start);
+    }
+    c = CXRC[col] = { rows, start: c.start, last: Math.max(c.last, cxMaxTs(rows)), checked: now };
+  }
+  cxPut(key, { v: 1, start: c.start, last: c.last, rows: c.rows });
+  return c.rows;
+}
+function cxPendStatuses(t, rows) {
+  let set = new Set([""]), add = (s) => { s = String(s || ""); if (!_v.test(s) && !Kb.test(s)) set.add(s); };
+  Ie(t, "repairStatus").forEach(add);
+  (rows || []).forEach((r) => add(r.repairStatus));
+  return [...set];
+}
+/* all entries still open (any date) - small query per pending status */
+async function cxRepPending(secs, force) {
+  let key = secs.join(",") + "|" + cxDM();
+  if (!force && CXREP.pendC && CXREP.pendC.key === key && Date.now() - CXREP.pendC.at < 6e5) return CXREP.pendC.items;
+  let items = [];
+  await Promise.all(secs.map(async (t) => {
+    let col = E[t].col;
+    await Promise.all(cxPendStatuses(t, CXREP.src[t]).map(async (s) => {
+      try {
+        let snap = await dl(Gn(Pe(O, col), tu(E[t].stat || "repairStatus", "==", s), Xn(3000)));
+        snap.docs.forEach((d) => { let r = cxNorm(d); if (!cu(r) && !es(r)) items.push({ t, row: r }); });
+      } catch (e) {}
+    }));
+  }));
+  CXREP.pendC = { key, at: Date.now(), items };
+  return items;
+}
+function cxRepUsers() {
+  CXREP.locs = [...new Map(CXREP.scope.map((s) => [s.L.id, s.L])).values()];
+  CXREP.users = {};
+  let km = new Map((vt() ? Kt : []).map((u) => [u.id, u.name]));
+  CXREP.locs.forEach((L) => {
+    let m = new Map();
+    if (vt()) Kt.forEach((u) => { if (u.location === L.id && u.role === "user") m.set(u.id, { uid: u.id, name: u.name }); });
+    CXREP.scope.forEach((s) => {
+      if (s.L.id !== L.id) return;
+      (CXREP.src[s.t] || []).forEach((r) => { let id = r.createdBy; if (id && !m.has(id)) m.set(id, { uid: id, name: km.get(id) || r.createdByName || "\u2014" }); });
+    });
+    CXREP.users[L.id] = [...m.values()];
+  });
+  CXREP.after = {};
+  CXREP.scope.forEach((s) => (CXREP.src[s.t] || []).forEach((r) => { if (r.createdBy && eu(r) > CXREP.rd) { let k = s.L.id + "|" + r.createdBy; CXREP.after[k] = (CXREP.after[k] || 0) + 1; } }));
+}
+/* all-time entry count per user: Firebase count queries (about 1 read per 1000 entries) */
+async function cxRepTotals(force) {
+  let todo = [], i = 0;
+  CXREP.locs.forEach((L) => (CXREP.users[L.id] || []).forEach((u) => CXREP.scope.forEach((s) => {
+    if (s.L.id !== L.id) return;
+    let k = E[s.t].col + "|" + u.uid, c = CXREP.tot[k];
+    if (force || !c || Date.now() - c.at > 6e5) todo.push({ col: E[s.t].col, uid: u.uid, k });
+  })));
+  let worker = async () => {
+    while (i < todo.length) {
+      let p = todo[i++];
+      try { CXREP.tot[p.k] = { n: (await Zb(Gn(Pe(O, p.col), tu("createdBy", "==", p.uid)))).data().count, at: Date.now() }; }
+      catch (e) { CXREP.tot[p.k] = { n: 0, at: Date.now() }; }
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+}
+async function cxRepRefresh(force) {
+  if (CXREP.busy) return;
+  CXREP.busy = true; CXREP.tried = true; CXREP.err = "";
+  z();
+  try {
+    CXREP.rd = cxRepDate(); CXREP.start = cxRepStart(); CXREP.scope = cxRepScope();
+    let startMs = Date.parse(CXREP.start + "T00:00:00") - 2 * 864e5, src = {};
+    await Promise.all(CXREP.scope.map(async ({ t }) => { src[t] = await cxRepSection(t, startMs, force); }));
+    CXREP.src = src;
+    CXREP.pendRaw = await cxRepPending(CXREP.scope.map((s) => s.t), force);
+    cxRepUsers();
+    await cxRepTotals(force);
+    CXREP.sig = cxRepSig(); CXREP.ready = true; CXREP.at = Date.now();
+  } catch (e) { CXREP.err = e.code || e.message || "error"; J(e); }
+  CXREP.busy = false;
+  z();
+}
+/* ---------- filtered items ---------- */
+function cxRepItems() {
+  let f = CXREP.f, cut = cxHistCut(), out = [], rd = CXREP.rd, st0 = CXREP.start;
+  for (let { L, t } of CXREP.scope) {
+    let type = cxRepType(t);
+    for (let r of CXREP.src[t] || []) {
+      let d = eu(r);
+      if (d < st0 || d > rd || (cut && d < cut)) continue;
+      let uid = r.createdBy || "?", st = cu(r) ? "f" : es(r) ? "o" : "p";
+      if (f.user.length && !f.user.includes(uid)) continue;
+      if (f.status !== "all" && f.status !== st) continue;
+      out.push({ t, row: r, loc: L.id, type, d, uid, un: r.createdByName || "\u2014", st });
+    }
+  }
+  return out;
+}
+function cxRepPendItems() {
+  let f = CXREP.f, out = [], by = new Map(CXREP.scope.map((s) => [s.t, s.L.id]));
+  if (f.status !== "all" && f.status !== "p") return out;
+  for (let { t, row } of CXREP.pendRaw) {
+    if (!by.has(t)) continue;
+    let uid = row.createdBy || "?";
+    if (f.user.length && !f.user.includes(uid)) continue;
+    out.push({ t, row, loc: by.get(t), type: cxRepType(t), d: eu(row), uid, un: row.createdByName || "\u2014", st: "p" });
+  }
+  return out;
+}
+function cxRepTypes() {
+  let a = [...new Set(CXREP.scope.map((s) => cxRepType(s.t)))], r = (v) => (v === "Battery" ? 0 : v === "Charger" ? 1 : 2);
+  return a.sort((x, y) => r(x) - r(y) || x.localeCompare(y));
+}
+var cxSp = (s) => { CXREP.specs.push(s); return CXREP.specs.length - 1; };
+function cxRepSel(s) {
+  let base = s.pend ? CXREP.pf : CXREP.items;
+  return base.filter((i) => (!s.loc || i.loc === s.loc) && (!s.uid || i.uid === s.uid) && (!s.type || i.type === s.type) && (!s.from || i.d >= s.from) && (!s.to || i.d <= s.to) && (!s.st || i.st === s.st) && (!s.fn || s.fn(i)))
+    .sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+}
+
+/* =================== v3 part B: report sections =================== */
+function cxRepTitle(b, x) { return [b.lt, b.un, x.type, x.pl, x.st ? { o: "Repaired", f: "Faulty", p: "Pending" }[x.st] : ""].filter(Boolean).join(" \xB7 ") || "All entries"; }
+var cxRCd = (n, b, x, d) => (n > 0 ? `<td class="rp-c" data-a="rpd" data-i="${cxSp({ ...b, ...x, title: cxRepTitle(b, x) })}">${n}${d || ""}</td>` : `<td>${n}${d || ""}</td>`);
+function cxRepKpi(items, rd, ms) {
+  let d1 = items.filter((i) => i.d === rd), mo = items.filter((i) => i.d >= ms && i.d <= rd), a = cxAgg(d1), b = cxAgg(mo), p = CXREP.pf.length,
+    l1 = "Day-1 (" + cxFmtD(rd) + ")", l2 = cxFmtD(ms) + " to " + cxFmtD(rd);
+  CXREP.sumRows = [["Day-1 date", rd], ["Day-1 entries", a.n], ["Day-1 repaired", a.o], ["Day-1 efficiency", cxEffS(a)], ["Month " + l2 + " entries", b.n], ["Month repaired", b.o], ["Month efficiency", cxEffS(b)], ["Pending now", p]];
+  let k = (cls, title, val, s1, s2, spec) => `<div class="c ${cls} rp-k" data-a="rpd" data-i="${cxSp(spec)}"><h3>${A(title)}</h3><h2>${val}</h2><small>${A(s1)}</small><small>${A(s2)}</small></div>`;
+  return `<div class="sec" data-rptitle="Summary"><h2>\u{1F4CA} Service Center Repair Report <small style="font-weight:500;color:var(--mut)">\xB7 ${A(cxFmtD(rd) + " " + rd.slice(0, 4))}</small></h2><div class="cards">
+  ${k("", l1, a.n, a.o + " repaired", "Day-1 Efficiency " + cxEffS(a), { title: l1, from: rd, to: rd })}
+  ${k("g2", l2, b.n, b.o + " repaired", "Month Efficiency " + cxEffS(b), { title: l2, from: ms, to: rd })}
+  ${k("o2", "Pending Now", p, "still open", "neither repaired nor non-repairable", { title: "Pending now (still open)", pend: !0 })}</div></div>`;
+}
+function cxRepUserTbl(items, types, rd, ms) {
+  let T = types.length, d1l = "Day-1 (" + cxFmtD(rd) + ")", mol = cxFmtD(ms) + " to " + cxFmtD(rd), grandMo = items.filter((i) => i.d >= ms && i.d <= rd).length;
+  let nums = (li, tt, pn, b) => {
+    let d1 = li.filter((i) => i.d === rd), mo = li.filter((i) => i.d >= ms && i.d <= rd), a = cxAgg(d1), m = cxAgg(mo), days = new Set(mo.map((i) => i.d)).size, h = "";
+    types.forEach((tp) => (h += cxRCd(d1.filter((i) => i.type === tp).length, b, { type: tp, from: rd, to: rd, pl: d1l })));
+    h += cxRCd(a.n, b, { from: rd, to: rd, pl: d1l }) + cxRCd(a.o, b, { from: rd, to: rd, pl: d1l, st: "o" }) + `<td>${cxEffS(a)}</td>`;
+    types.forEach((tp) => (h += cxRCd(mo.filter((i) => i.type === tp).length, b, { type: tp, from: ms, to: rd, pl: mol })));
+    h += cxRCd(m.n, b, { from: ms, to: rd, pl: mol }) + cxRCd(m.o, b, { from: ms, to: rd, pl: mol, st: "o" }) + `<td>${cxEffS(m)}</td><td>${days}</td><td>${days ? (m.n / days).toFixed(1) : "-"}</td><td>${grandMo ? Math.round((m.n / grandMo) * 100) : 0}%</td>`;
+    return h + `<td>${tt}</td>` + cxRCd(pn, b, { pend: !0, pl: "Pending now" });
+  };
+  let body = "", gTT = 0;
+  CXREP.locs.forEach((L) => {
+    let li = items.filter((i) => i.loc === L.id), secs = CXREP.scope.filter((s) => s.L.id === L.id),
+      users = (CXREP.users[L.id] || []).filter((u) => !CXREP.f.user.length || CXREP.f.user.includes(u.uid));
+    let rows = users.map((u) => {
+      let ui = li.filter((i) => i.uid === u.uid), tot = secs.reduce((a, s) => a + ((CXREP.tot[E[s.t].col + "|" + u.uid] || {}).n || 0), 0);
+      return { u, ui, tt: Math.max(0, tot - (CXREP.after[L.id + "|" + u.uid] || 0)), pn: CXREP.pf.filter((x) => x.loc === L.id && x.uid === u.uid).length, mo: ui.filter((i) => i.d >= ms && i.d <= rd).length };
+    }).sort((a, b) => b.mo - a.mo || String(a.u.name).localeCompare(String(b.u.name)));
+    let ltt = rows.reduce((a, r) => a + r.tt, 0);
+    gTT += ltt;
+    body += rows.map((r, k) => `<tr>${k === 0 ? `<td rowspan="${rows.length + 1}" style="font-weight:700">${L.ic} ${A(L.menu)}</td>` : ""}<td>${A(r.u.name)}</td>${nums(r.ui, r.tt, r.pn, { loc: L.id, uid: r.u.uid, lt: L.menu, un: r.u.name })}</tr>`).join("");
+    body += `<tr class="rp-gt">${rows.length ? "" : `<td>${L.ic} ${A(L.menu)}</td>`}<td>Location Total</td>${nums(li, ltt, CXREP.pf.filter((x) => x.loc === L.id).length, { loc: L.id, lt: L.menu })}</tr>`;
+  });
+  body += `<tr class="rp-gt"><td colspan="2">GRAND TOTAL</td>${nums(items, gTT, CXREP.pf.length, { lt: "All locations" })}</tr>`;
+  let th = (l) => l.map((t) => `<th>${A(t)}</th>`).join("");
+  return `<div class="sec" data-rptitle="Location and User wise"><h2>\u{1F465} Location &amp; User wise Asset Repair Performance</h2>
+  <p class="note">Click any number to see exactly those entries (edit / delete / download). Per Day Avg = Grand Total \xF7 Working Days. Share % = share of the month total. Total till Day-1 and Pending Now are all-time figures. Pending Now = neither Repaired nor Non-Repairable / Fail.</p>
+  <div class="tw"><table><thead><tr><th rowspan="2">Location</th><th rowspan="2">User Name</th><th colspan="${T + 3}" class="grp">${A(d1l)}</th><th colspan="${T + 6}" class="grp">${A(mol)} (month till Day-1)</th><th colspan="2" class="grp">Overall</th></tr>
+  <tr>${th(types)}<th>Total</th><th>Repaired</th><th>Efficiency</th>${th(types)}<th>Grand Total</th><th>Repaired</th><th>Efficiency</th><th>Working Days</th><th>Per Day Avg</th><th>Share %</th><th>Total till Day-1</th><th>Pending Now</th></tr></thead><tbody>${body}</tbody></table></div></div>`;
+}
+function cxRepPeriods(items, rd) {
+  let out = [], rym = rd.slice(0, 7), dd = +rd.slice(8, 10);
+  for (let k = 0; k < cxRepMonths(); k++) {
+    let ym = cxShiftM(rym, -k), pm = cxShiftM(ym, -1), from = ym + "-01", to = k === 0 ? rd : ym + "-" + String(cxLastD(ym)).padStart(2, "0"),
+      pto = pm + "-" + String(k === 0 ? Math.min(dd, cxLastD(pm)) : cxLastD(pm)).padStart(2, "0"), sub = k === 0 ? cxRng(from, to) : "";
+    out.push({ ym, label: cxMLab(ym), sub, full: cxMLab(ym) + (sub ? " (" + sub + ")" : ""), from, to, plabel: cxMLab(pm) + (k === 0 ? " (1-" + dd + ")" : ""),
+      cur: items.filter((i) => i.d >= from && i.d <= to), prev: items.filter((i) => i.d >= pm + "-01" && i.d <= pto) });
+  }
+  return out;
+}
+function cxRepSum(per) {
+  let p = per[0];
+  if (!p) return "";
+  let a = cxAgg(p.cur), b = cxAgg(p.prev);
+  return `${p.label} (${p.sub}): ${a.n} entries, ${a.o} repaired vs ${p.plabel}: ${b.n} entries, ${b.o} repaired - Repair work is ${a.n > b.n ? "higher than" : a.n < b.n ? "lower than" : "the same as"} the previous month`;
+}
+function cxRepMT(per, types) {
+  let rows = per.map((p) => {
+    let a = cxAgg(p.cur), b = cxAgg(p.prev), c = "";
+    types.forEach((tp) => { let n = p.cur.filter((i) => i.type === tp).length, q = p.prev.filter((i) => i.type === tp).length; c += cxRCd(n, {}, { type: tp, from: p.from, to: p.to, pl: p.full }, cxDelta(n, q)); });
+    c += cxRCd(a.n, {}, { from: p.from, to: p.to, pl: p.full }, cxDelta(a.n, b.n)) + cxRCd(a.o, {}, { from: p.from, to: p.to, pl: p.full, st: "o" }, cxDelta(a.o, b.o)) + `<td>${cxEffS(a)}${cxDeltaPts(a, b)}</td>`;
+    return `<tr><td><b>${A(p.label)}</b>${p.sub ? ` <small>(${A(p.sub)})</small>` : ""}</td><td>${A(p.plabel)}</td>${c}</tr>`;
+  }).join("");
+  return `<div class="sec" data-rptitle="Month and Type wise"><h2>\u{1F4C5} Month &amp; Type wise Work</h2><p class="note">Efficiency = Repaired \xF7 Total Entry. NEW = no entries in the previous month. If the previous value is below 10 a +/- count is shown instead of %. The current month is compared with the same days of the previous month.</p>
+  <div class="tw"><table><thead><tr><th>Month</th><th>Compared With</th>${types.map((t) => `<th>${A(t)}</th>`).join("")}<th>Total Entry</th><th>Repaired</th><th>Efficiency</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function cxRepLocM(per) {
+  let cellf = (L, p, all) => {
+    let f = (l) => (all ? l : l.filter((i) => i.loc === L.id)), a = cxAgg(f(p.cur)), q = cxAgg(f(p.prev));
+    return cxRCd(a.n, all ? { lt: "All locations" } : { loc: L.id, lt: L.menu }, { from: p.from, to: p.to, pl: p.full }, cxDelta(a.n, q.n) + ` <small class="rp-d rp-e">eff ${cxEffS(a)}</small>`);
+  };
+  let rows = CXREP.locs.map((L) => `<tr><td><b>${L.ic} ${A(L.menu)}</b></td>${per.map((p) => cellf(L, p, !1)).join("")}</tr>`).join("") + `<tr class="rp-gt"><td>GRAND TOTAL</td>${per.map((p) => cellf(null, p, !0)).join("")}</tr>`;
+  return `<div class="sec" data-rptitle="Location wise Monthly"><h2>\u{1F4CD} Location wise Monthly Entries</h2><div class="tw"><table><thead><tr><th>Location</th>${per.map((p) => `<th>${A(p.label)}${p.sub ? " (" + A(p.sub) + ")" : ""}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function cxRepCharts(per, types) {
+  let sh = CXREP.show, asc = [...per].reverse(), fi = asc.findIndex((p) => p.cur.length > 0), pa = fi < 0 ? [] : asc.slice(fi), out = "",
+    lab = pa.map((p) => p.label + (p.sub ? " (" + p.sub.split(" ")[0] + ")" : "")), mspec = (i) => cxRepOpenSpec({ title: pa[i].full, from: pa[i].from, to: pa[i].to }),
+    box = (title, id, cfg, h) => `<div class="sec" data-rptitle="${A(title)}"><h2>${title}</h2>${pa.length ? cxChart(id, cfg, h) + cxLegend((cfg.series || []).map((s) => ({ c: s.color, t: s.name }))) : cxEmpty()}</div>`;
+  if (sh.cmt) {
+    let ser = types.map((tp, k) => ({ name: tp, color: cxRepColor(tp, k), data: pa.map((p) => p.cur.filter((i) => i.type === tp).length) }));
+    out += box("\u{1F4C8} Month wise Entries \u2014 Type wise", "rp|cmt", { type: "bar", stack: !0, title: "Month wise Entries - Type wise", labels: lab, series: ser }, 280);
+    CXREPCLK["rp|cmt"] = mspec;
+  }
+  if (sh.cter) {
+    out += box("\u{1F4CA} Total Entries vs Repaired", "rp|cter", { type: "bar", title: "Total Entries vs Repaired", labels: lab, series: [{ name: "Total Entries", color: "#2f6fb0", data: pa.map((p) => p.cur.length) }, { name: "Repaired", color: "#16a34a", data: pa.map((p) => cxAgg(p.cur).o) }] }, 280);
+    CXREPCLK["rp|cter"] = mspec;
+  }
+  if (sh.cml) {
+    let ser = CXREP.locs.map((L, k) => ({ name: L.menu, color: CXPAL[k % CXPAL.length], data: pa.map((p) => p.cur.filter((i) => i.loc === L.id).length) }));
+    out += box("\u{1F4C8} Month wise Entries \u2014 Location wise", "rp|cml", { type: "bar", stack: !0, title: "Month wise Entries - Location wise", labels: lab, series: ser }, 280);
+    CXREPCLK["rp|cml"] = mspec;
+  }
+  if (sh.csh) {
+    let all = pa.flatMap((p) => p.cur), from = pa.length ? pa[0].from : "", to = pa.length ? pa[pa.length - 1].to : "",
+      tl = types.map((tp) => all.filter((i) => i.type === tp).length), ll = CXREP.locs.map((L) => all.filter((i) => i.loc === L.id).length),
+      tc = types.map((tp, k) => cxRepColor(tp, k)), lc = CXREP.locs.map((L, k) => CXPAL[k % CXPAL.length]),
+      dn = (title, id, labels, data, cols) => `<div class="sec" data-rptitle="${A(title)}"><h2>${title}</h2>${all.length ? `<div class="cxdn">${cxChart(id, { type: "doughnut", title, labels, data, colors: cols, center: { big: all.length, small: "Entries" } }, 230)}${cxLegend(labels.map((l, i) => ({ c: cols[i], t: l, v: data[i], s: cxPct(data[i], all.length) + "%" })))}</div>` : cxEmpty()}</div>`;
+    out += `<div class="g2c">${dn("\u{1F369} Type Share (last " + cxRepMonths() + " months)", "rp|csht", types, tl, tc)}${dn("\u{1F369} Location Share (last " + cxRepMonths() + " months)", "rp|cshl", CXREP.locs.map((L) => L.menu), ll, lc)}</div>`;
+    CXREPCLK["rp|csht"] = (i) => cxRepOpenSpec({ title: "Type: " + types[i], type: types[i], from, to });
+    CXREPCLK["rp|cshl"] = (i) => cxRepOpenSpec({ title: CXREP.locs[i].menu, loc: CXREP.locs[i].id, from, to });
+  }
+  return out;
+}
+var CXCU = { metric: [["n", "Entries"], ["o", "Repaired"], ["f", "Faulty"], ["p", "Pending / Hold"], ["e", "Efficiency %"]], group: [["month", "Month"], ["day", "Day"], ["loc", "Location"], ["type", "Type"], ["user", "User"], ["status", "Repair status"], ["issue", "Reported issue"], ["sec", "Section"]], split: [["none", "No split"], ["type", "Type"], ["loc", "Location"], ["status", "Repair status"], ["user", "User"]], chart: [["bar", "Bar"], ["stack", "Stacked bar"], ["hbar", "Horizontal bar"], ["line", "Line"], ["pie", "Doughnut"]], period: [["win", "Whole report period"], ["mtd", "This month till Day-1"], ["30", "Last 30 days"], ["d1", "Day-1 only"]] };
+function cxRepCustom(items, rd, ms) {
+  let C = CXREP.cust, list = items, from = "", to = "";
+  if (C.period === "mtd") { from = ms; to = rd; } else if (C.period === "d1") { from = rd; to = rd; } else if (C.period === "30") { from = cxDay(Date.parse(rd + "T00:00:00") - 29 * 864e5); to = rd; }
+  if (from) list = items.filter((i) => i.d >= from && i.d <= to);
+  let G = { month: (i) => i.d.slice(0, 7), day: (i) => i.d, loc: (i) => Vt(i.loc), type: (i) => i.type, user: (i) => i.un, status: (i) => i.row.repairStatus || "(blank)", issue: (i) => i.row.reportedIssue || "(blank)", sec: (i) => E[i.t].title },
+    gk = G[C.group] || G.month, sk = C.split !== "none" && C.split !== C.group ? G[C.split] : null, groups = new Map();
+  list.forEach((i) => { let k = gk(i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
+  let keys = [...groups.keys()], time = C.group === "month" || C.group === "day";
+  if (time) { keys.sort(); keys = keys.slice(-(C.group === "day" ? 62 : 36)); } else { keys.sort((a, b) => groups.get(b).length - groups.get(a).length); keys = keys.slice(0, 15); }
+  let mv = (l) => { let a = cxAgg(l); return C.metric === "o" ? a.o : C.metric === "f" ? a.f : C.metric === "p" ? a.p : C.metric === "e" ? (a.n ? Math.round((a.o / a.n) * 1000) / 10 : 0) : a.n; },
+    mname = (CXCU.metric.find((m) => m[0] === C.metric) || CXCU.metric[0])[1], labels = keys.map((k) => (C.group === "month" ? cxMonthLbl(k) : C.group === "day" ? k.slice(5) : k)), series;
+  if (sk) {
+    let cnt = new Map();
+    list.forEach((i) => cnt.set(sk(i), (cnt.get(sk(i)) || 0) + 1));
+    let sv = [...cnt.keys()].sort((a, b) => cnt.get(b) - cnt.get(a)).slice(0, 8);
+    series = sv.map((s, n) => ({ name: s, color: CXPAL[n % CXPAL.length], data: keys.map((k) => mv(groups.get(k).filter((i) => sk(i) === s))) }));
+  } else series = [{ name: mname, color: "#2f6fb0", data: keys.map((k) => mv(groups.get(k))) }];
+  let eff = C.metric === "e", extra = eff ? { int: !1, max: 100, fmt: (v) => Math.round(v * 10) / 10 + "%" } : {}, h = C.chart === "hbar" ? Math.max(200, keys.length * 32 + 50) : 300,
+    cfg = C.chart === "pie" ? { type: "doughnut", title: "Custom chart", labels, data: keys.map((k) => groups.get(k).length), colors: CXPAL, center: { big: list.length, small: "Entries" } }
+      : { type: C.chart === "line" ? "line" : "bar", stack: C.chart === "stack", horizontal: C.chart === "hbar", title: mname + " by " + (CXCU.group.find((g) => g[0] === C.group) || [0, ""])[1], labels, series, ...extra };
+  CXREPCLK["rp|cust"] = (i) => cxRepOpenSpec({ title: (labels[i] || "") + " \xB7 " + mname, from, to, fn: (it) => gk(it) === keys[i] });
+  let sel = (k, arr) => `<div><label>${{ metric: "Show", group: "Group by", split: "Split by", chart: "Chart type", period: "Period" }[k]}</label><select data-rpc="${k}">${arr.map((o) => `<option value="${o[0]}" ${C[k] === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select></div>`;
+  return `<div class="sec" data-rptitle="Custom chart"><h2>\u{1F39B}\uFE0F Custom Chart <small style="font-weight:500;color:var(--mut)">\xB7 choose what to see \u2014 filters above apply \xB7 click a bar to open the entries</small></h2>
+  <div class="fgrid cxtool">${sel("metric", CXCU.metric)}${sel("group", CXCU.group)}${sel("split", CXCU.split)}${sel("chart", CXCU.chart)}${sel("period", CXCU.period)}</div>
+  ${keys.length ? cxChart("rp|cust", cfg, h) + cxLegend(C.chart === "pie" ? labels.map((l, i) => ({ c: CXPAL[i % CXPAL.length], t: l, v: groups.get(keys[i]).length })) : series.map((s) => ({ c: s.color, t: s.name }))) : cxEmpty()}</div>`;
+}
+function cxRepHead(rd) {
+  let f = CXREP.f, chip = (attr, val, on, txt) => `<label class="cxopt sm ${on ? "on" : ""}"><input type="checkbox" ${attr}="${A(val)}" ${on ? "checked" : ""}><span>${txt}</span></label>`,
+    locs = Ma(), types = [...new Set(locs.flatMap((l) => l.mods.filter((m) => E[m] && Ot(m, "v")).map(cxRepType)))], ul = [];
+  if (CXREP.ready) CXREP.locs.forEach((L) => (CXREP.users[L.id] || []).forEach((u) => ul.push({ ...u, loc: L.menu })));
+  let panel = CXREP.open ? `<div class="cxpick" style="margin-top:10px;padding:12px"><b>Show these parts</b><div class="cxopts">${CXREP_SH.map((s) => chip("data-rpsh", s[0], CXREP.show[s[0]], s[1] + " " + s[2])).join("")}</div>
+   <b style="display:block;margin-top:10px">Locations <small style="font-weight:500;color:var(--mut)">(none ticked = all)</small></b><div class="cxopts">${locs.map((l) => chip("data-rpl", l.id, f.loc.includes(l.id), l.ic + " " + A(l.menu))).join("")}</div>
+   <b style="display:block;margin-top:10px">Types <small style="font-weight:500;color:var(--mut)">(none ticked = all)</small></b><div class="cxopts">${types.map((t) => chip("data-rpty", t, f.type.includes(t), A(t))).join("")}</div>
+   <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Users ${f.user.length ? "(" + f.user.length + " selected)" : "(all)"}</summary><div class="cxopts">${ul.map((u) => chip("data-rpu", u.uid, f.user.includes(u.uid), A(u.name) + " <small>" + A(u.loc) + "</small>")).join("") || "<small>Load the report first.</small>"}</div></details>
+   <div class="row" style="margin-top:10px"><label style="margin:0">Status</label><select data-rpf="status" style="max-width:200px">${[["all", "All entries"], ["o", "Repaired only"], ["f", "Faulty only"], ["p", "Pending / Hold only"]].map((o) => `<option value="${o[0]}" ${f.status === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select><button class="gry" data-a="rpreset">Reset customization</button></div></div>` : "";
+  return `<div class="sec cxtool"><div class="row" style="margin-bottom:6px"><b style="font-size:16px;color:var(--acc)">\u{1F4D1} All Reports</b><span style="flex:1"></span>
+  <label style="margin:0">Report date (Day-1)</label><input type="date" data-rpf="date" value="${A(rd)}" style="max-width:160px"><label style="margin:0">Months</label><select data-rpf="months" style="max-width:80px">${[3, 4, 5, 6, 8, 10, 12].map((m) => `<option ${cxRepMonths() === m ? "selected" : ""}>${m}</option>`).join("")}</select>
+  <button class="gry" data-a="rpcfg">\u2699 Customize</button><button class="gry" data-a="rpref">\u21BB Refresh</button><button class="grn" data-a="rpcsv">\u2B07 CSV</button><button class="grn" data-a="rpxls">\u2B07 Excel</button><button class="gry" data-a="rppdf">\u{1F5A8} PDF</button></div>
+  <small style="color:var(--mut)">${CXREP.ready ? "Updated " + new Date(CXREP.at).toLocaleTimeString() + " \xB7 " + CXREP.items.length.toLocaleString() + " entries in this report \xB7 reads only the months shown" : "Loading\u2026"}</small>${panel}</div>`;
+}
+function cxRepHtml() {
+  let rd = cxRepDate(), head = cxRepHead(rd);
+  if (!CXREP.ready) return head + (CXREP.err ? `<div class="alert danger">Could not load the report: ${A(CXREP.err)}. Press Refresh to try again.</div>` : cxLoadingBox("Loading report data\u2026"));
+  CXREP.rd = rd; CXREP.start = cxRepStart();
+  let items = cxRepItems(), ms = rd.slice(0, 8) + "01", sh = CXREP.show, types = cxRepTypes(), body = "";
+  CXREP.items = items; CXREP.pf = cxRepPendItems(); CXREP.types = types; CXREPCLK = {};
+  head = cxRepHead(rd);
+  let per = cxRepPeriods(items, rd);
+  if (sh.kpi) body += cxRepKpi(items, rd, ms);
+  if (sh.utbl) body += cxRepUserTbl(items, types, rd, ms);
+  if (sh.msum) body += `<div class="sec" data-rptitle="Monthly summary"><h2>\u{1F4DD} Monthly Repair Summary (Last ${cxRepMonths()} Months)</h2><p style="font-size:14px">${A(cxRepSum(per))}</p></div>`;
+  if (sh.mtype) body += cxRepMT(per, types);
+  body += cxRepCharts(per, types);
+  if (sh.lmon) body += cxRepLocM(per);
+  if (sh.cust) body += cxRepCustom(items, rd, ms);
+  if (!body) body = '<div class="sec cxempty">Nothing selected. Press <b>Customize</b> and tick the parts you want.</div>';
+  return cxPrintHead("All Reports \u2014 " + cxFmtD(rd) + " " + rd.slice(0, 4), "") + head + (CXREP.busy ? '<div class="alert cxtool">Refreshing\u2026</div>' : "") + `<div id="rpbody">${body}</div>`;
+}
+function cxRepRender() {
+  ql();
+  let t = He.view;
+  if (!t) return;
+  if (!cxCan("rep")) { t.innerHTML = '<div class="sec"><h2>No access</h2><p class="note">Ask the Admin to give you access to All Reports (Users \u2192 \u{1F510} Access).</p></div>'; return; }
+  if (!CXREP.init) { cxRepRestore(); CXREP.init = !0; }
+  CXREP.specs = [];
+  if (CXREP.ready && CXREP.sig !== cxRepSig()) { CXREP.ready = !1; CXREP.tried = !1; }
+  if (!CXREP.ready && !CXREP.busy && !CXREP.tried) { CXREP.tried = !0; setTimeout(() => cxRepRefresh(!1), 0); }
+  t.innerHTML = cxRepHtml();
+  cxPaint(t);
+  CXFORCE = !1;
+}
+
+/* =================== v3 part C: drill-down, edit/delete, downloads =================== */
+var cxRepFind = (t, idv) => (CXREP.src[t] || []).find((r) => r.id === idv) || (CXREP.pendRaw.find((x) => x.t === t && x.row.id === idv) || {}).row;
+function cxRepOpenSpec(s) { CXREP.drill = { spec: s, lim: 100 }; cxRepDrillShow(); }
+function cxDrillTable(list, act, lim) {
+  let rows = list.slice(0, lim).map((i, n) => {
+    let r = i.row, k = i.t + "|" + r.id;
+    return `<tr><td>${n + 1}</td><td><b>${A(i.d)}</b></td><td>${A(Vt(i.loc))}</td><td>${A(E[i.t].title)}</td><td>${A(Gc(i.t, r))}</td><td class="w">${A(r.reportedIssue || "\u2014")}</td><td>${A(r.repairStatus || r.pdiStatus || "\u2014")}</td><td>${A(r.createdByName || "\u2014")}</td>${act ? `<td class="act">${Ot(i.t, "e") ? `<button class="gry" data-rp="edit" data-k="${A(k)}" title="Edit">\u270F\uFE0F</button>` : ""}${Ot(i.t, "d") ? `<button class="red" data-rp="del" data-k="${A(k)}" title="Delete">\u{1F5D1}</button>` : ""}</td>` : ""}</tr>`;
+  }).join("");
+  return `<table><thead><tr><th>#</th><th>Date</th><th>Location</th><th>Section</th><th>Serial / ID</th><th>Reported issue</th><th>Repair status</th><th>Added by</th>${act ? '<th class="act">Actions</th>' : ""}</tr></thead><tbody>${rows || '<tr><td colspan="9">No entries</td></tr>'}</tbody></table>`;
+}
+function cxRepDrillShow() {
+  let D = CXREP.drill;
+  if (!D) return;
+  let list = cxRepSel(D.spec), a = cxAgg(list), m = N("#modal");
+  m.innerHTML = `<div class="box" style="width:1150px"><h2 style="color:var(--acc);margin-bottom:4px">${A(D.spec.title || "Entries")}</h2>
+  <p class="note">${a.n} entries \xB7 Repaired ${a.o} \xB7 Faulty ${a.f} \xB7 Pending ${a.p}${list.length > D.lim ? " \xB7 showing the first " + D.lim : ""}</p>
+  <div class="row"><button class="grn" data-rp="csv">\u2B07 CSV (raw data)</button><button class="grn" data-rp="xls">\u2B07 Excel</button><button class="gry" data-rp="pdf">\u{1F5A8} PDF</button><span style="flex:1"></span><button class="gry" data-rp="close">Close</button></div>
+  <div class="tw" style="max-height:60vh;overflow:auto">${cxDrillTable(list, !0, D.lim)}</div>${list.length > D.lim ? '<div class="row" style="margin-top:10px"><button class="gry" data-rp="more">Load More (+100)</button></div>' : ""}</div>`;
+  m.onchange = null; m.oninput = null; m.onclick = cxRepModalClick;
+  m.classList.remove("hide");
+}
+function cxRepModalClick(e) {
+  let b = e.target.closest && e.target.closest("[data-rp]");
+  if (!b) return;
+  let a = b.dataset.rp, D = CXREP.drill;
+  if (a === "close") N("#modal").classList.add("hide");
+  else if (a === "more") { D.lim += 100; cxRepDrillShow(); }
+  else if (a === "edit") cxRepEdit(b.dataset.k);
+  else if (a === "del") cxRepDel(b.dataset.k);
+  else if (a === "csv") cxCsv(cxRawMatrix(cxRepSel(D.spec)), "report_entries");
+  else if (a === "xls") cxDrillXls();
+  else if (a === "pdf") cxDrillPdf();
+}
+function cxRepApply(t, idv, patch) {
+  let col = E[t].col;
+  [CXREP.src[t], U[t].rows, (CXRC[col] || {}).rows].forEach((arr) => { let r = arr && arr.find((x) => x.id === idv); r && Object.assign(r, patch); });
+  CXREP.pendRaw = CXREP.pendRaw.filter((x) => !(x.t === t && x.row.id === idv));
+  let r = cxRepFind(t, idv);
+  if (r && !cu(r) && !es(r)) CXREP.pendRaw.push({ t, row: r });
+  if (CXRC[col]) cxPut("rep|" + _.uid + "|" + col + "|m" + cxDM(), { v: 1, start: CXRC[col].start, last: CXRC[col].last, rows: CXRC[col].rows });
+  U[t].cx && cxSave(col, cxState(col), U[t].rows).catch(() => {});
+}
+function cxRepRemove(t, idv) {
+  let col = E[t].col, f = (a) => a.filter((x) => x.id !== idv);
+  CXREP.src[t] = f(CXREP.src[t] || []);
+  U[t].rows = f(U[t].rows);
+  U[t].search && (U[t].search.rows = f(U[t].search.rows));
+  CXRC[col] && (CXRC[col].rows = f(CXRC[col].rows));
+  CXREP.pendRaw = CXREP.pendRaw.filter((x) => !(x.t === t && x.row.id === idv));
+  if (CXRC[col]) cxPut("rep|" + _.uid + "|" + col + "|m" + cxDM(), { v: 1, start: CXRC[col].start, last: CXRC[col].last, rows: CXRC[col].rows });
+  U[t].cx && cxSave(col, cxState(col), U[t].rows).catch(() => {});
+}
+function cxRepEdit(k) {
+  let { t, idv } = cxKeyParse(k), row = cxRepFind(t, idv);
+  if (!row || !E[t] || !Ot(t, "e")) return;
+  Mv(t, row, "Edit " + gt(t) + " Entry", async (l) => {
+    let n = { updatedBy: _.uid, updatedByName: _.name }, i = { module: t, loc: E[t].loc, entryDate: eu(l) };
+    await Hv(t, idv, { ...l, ...n, ...i, updatedAt: $e() }, row, l);
+    cxRepApply(t, idv, { ...l, ...n, ...i, updatedAt: new Date() });
+    F("Edited " + gt(t) + " entry", Gc(t, l));
+    z();
+    setTimeout(cxRepDrillShow, 0);
+  });
+  let pc = N("#pc");
+  pc && (pc.onclick = () => cxRepDrillShow());
+}
+async function cxRepDel(k) {
+  let { t, idv } = cxKeyParse(k);
+  if (!E[t] || !Ot(t, "d")) return;
+  let row = cxRepFind(t, idv);
+  if (!(await ie("Permanently delete this entry? A safety copy is stored in the deleted-entries archive."))) return;
+  try {
+    let ref = H(O, E[t].col, idv), snap = await Da(ref), b = uu(O);
+    if (snap.exists()) b.set(H(O, "deleted_entries", E[t].col + "__" + idv), { ...snap.data(), _collection: E[t].col, _docId: idv, _deletedBy: _.uid, _deletedByName: _.name, _deletedAt: $e() });
+    b.delete(ref);
+    await Ue(b.commit());
+    cxRepRemove(t, idv);
+    R("Entry deleted (safety copy archived)");
+    F("Deleted " + gt(t) + " entry", row ? Gc(t, row) : idv);
+  } catch (e) { J(e); }
+  z();
+  cxRepDrillShow();
+}
+
+/* ---------- raw data / tables ---------- */
+function cxRawMatrix(list) {
+  let labels = [], seen = new Set(), cache = new Map();
+  list.forEach((i) => {
+    if (cache.has(i.t)) return;
+    let c = za(i.t);
+    cache.set(i.t, c);
+    c.forEach((f) => { if (!seen.has(f[1])) { seen.add(f[1]); labels.push(f[1]); } });
+  });
+  return [["Section", "Location", ...labels, "Added By", "Added On", "Last Updated By", "Entry ID"],
+    ...list.map((i) => { let c = cache.get(i.t), r = i.row; return [E[i.t].title, Vt(i.loc), ...labels.map((l) => { let f = c.find((x) => x[1] === l); return f ? String(Jc(i.t, r, f) == null ? "" : Jc(i.t, r, f)) : ""; }), r.createdByName || "", Yn(r.createdAt), r.updatedByName || "", r.id]; })];
+}
+var cxGridFromMatrix = (m) => m.map((r, i) => r.map((v) => ({ v: v == null ? "" : v, h: i === 0 })));
+function cxCellVal(td) {
+  let s = (td.textContent || "").replace(/\s+/g, " ").trim();
+  if (/^-?\d+(\.\d+)?$/.test(s)) return { v: Number(s) };
+  if (/^-?\d+(\.\d+)?%$/.test(s)) return { v: Number(s.slice(0, -1)) / 100, pct: !0 };
+  return { v: s };
+}
+function cxTableGrid(tb) {
+  let grid = [], merges = [], occ = [];
+  [...tb.rows].forEach((tr, ri) => {
+    grid[ri] = grid[ri] || []; occ[ri] = occ[ri] || [];
+    let ci = 0;
+    [...tr.cells].forEach((td) => {
+      while (occ[ri][ci]) ci++;
+      let rs = td.rowSpan || 1, cs = td.colSpan || 1, cv = cxCellVal(td);
+      for (let r = 0; r < rs; r++) for (let c = 0; c < cs; c++) { occ[ri + r] = occ[ri + r] || []; occ[ri + r][ci + c] = 1; }
+      grid[ri][ci] = { ...cv, h: td.tagName === "TH" };
+      if (rs > 1 || cs > 1) merges.push([ri + 1, ci + 1, ri + rs, ci + cs]);
+      ci += cs;
+    });
+  });
+  return { grid, merges };
+}
+/* ---------- chart -> PNG (light colours, with title and legend) ---------- */
+function cxChartPng(id, W, H) {
+  let cfg = CXR[id];
+  if (!cfg) return null;
+  let root = document.documentElement, prev = root.dataset.theme, res = null;
+  root.dataset.theme = "light";
+  let box = document.createElement("div");
+  box.className = "cxc";
+  box.style.cssText = "position:fixed;left:-99999px;top:0;margin:0;width:" + W + "px;height:" + H + "px";
+  let cv = document.createElement("canvas");
+  box.appendChild(cv);
+  document.body.appendChild(box);
+  try {
+    cxDraw(cv, cfg, !1);
+    let d = cv.width / W, items = [];
+    if (cfg.type === "doughnut") { let cols = cfg.colors || CXPAL, tot = cfg.data.reduce((a, b) => a + b, 0) || 1; items = cfg.labels.map((l, i) => ({ c: cols[i % cols.length], t: l + " (" + cfg.data[i] + ", " + Math.round((cfg.data[i] / tot) * 100) + "%)" })); }
+    else items = (cfg.series || []).map((s, i) => ({ c: s.color || CXPAL[i % CXPAL.length], t: s.name || "" })).filter((x) => x.t);
+    let m = document.createElement("canvas").getContext("2d"), lines = [[]], cur = 0, lim = cv.width - 24 * d;
+    m.font = "600 " + 12 * d + "px " + CXFONT;
+    items.forEach((it) => { let w = 26 * d + m.measureText(it.t).width; if (cur + w > lim && lines[lines.length - 1].length) { lines.push([]); cur = 0; } lines[lines.length - 1].push({ ...it, w }); cur += w; });
+    let titleH = 34 * d, lh = 22 * d, out = document.createElement("canvas"), legH = items.length ? lines.length * lh + 10 * d : 0;
+    out.width = cv.width; out.height = Math.round(titleH + cv.height + legH);
+    let g = out.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, out.width, out.height);
+    g.fillStyle = "#0f2742"; g.font = "700 " + 15 * d + "px " + CXFONT; g.textBaseline = "middle"; g.textAlign = "left";
+    g.fillText(cfg.title || "", 12 * d, titleH / 2);
+    g.drawImage(cv, 0, titleH);
+    g.font = "600 " + 12 * d + "px " + CXFONT;
+    lines.forEach((ln, li) => { let x = 12 * d, y = titleH + cv.height + 10 * d + li * lh + lh / 2; ln.forEach((it) => { g.fillStyle = it.c; g.fillRect(x, y - 5 * d, 11 * d, 11 * d); g.fillStyle = "#0f2742"; g.fillText(it.t, x + 16 * d, y); x += it.w; }); });
+    res = { data: out.toDataURL("image/png"), w: W, h: Math.round(out.height / d) };
+  } catch (e) { console.error("chart png", e); }
+  box.remove();
+  if (prev === void 0) delete root.dataset.theme; else root.dataset.theme = prev;
+  return res;
+}
+/* ---------- print / PDF ---------- */
+function cxDoPrint(html) {
+  let old = document.getElementById("cxprint");
+  old && old.remove();
+  let d = document.createElement("div");
+  d.id = "cxprint";
+  d.innerHTML = html;
+  document.body.appendChild(d);
+  document.body.classList.add("cx-printing");
+  let done = () => { document.body.classList.remove("cx-printing"); d.remove(); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  setTimeout(() => window.print(), 100);
+}
+function cxRepPdf() {
+  let body = N("#rpbody");
+  if (!body) return R("Report is still loading.");
+  let c = body.cloneNode(!0), live = [...body.querySelectorAll("canvas[data-cx]")], cl = [...c.querySelectorAll("canvas[data-cx]")];
+  live.forEach((cv, i) => {
+    let dn = cl[i].closest(".cxdn"), wrap = dn || cl[i].closest(".cxc");
+    if (!wrap) return;
+    let png = cxChartPng(cv.dataset.cx, dn ? 520 : 1000, dn ? 300 : 340);
+    if (!png) { wrap.remove(); return; }
+    let im = document.createElement("img");
+    im.src = png.data;
+    im.style.cssText = "width:100%;max-width:" + (dn ? 520 : 1000) + "px;display:block;margin:6px 0";
+    if (!dn) { let lg = wrap.nextElementSibling; lg && lg.classList.contains("cxlg") && lg.remove(); }
+    wrap.replaceWith(im);
+  });
+  c.querySelectorAll("button,input,select,textarea,.cxtool").forEach((e) => e.remove());
+  cxDoPrint(cxPrintHead("All Reports \u2014 " + cxFmtD(CXREP.rd) + " " + CXREP.rd.slice(0, 4), cxRepDesc()) + c.innerHTML);
+}
+function cxRepDesc() {
+  let f = CXREP.f;
+  return [f.loc.length ? "Locations: " + f.loc.map(Vt).join(", ") : "", f.type.length ? "Types: " + f.type.join(", ") : "", f.status !== "all" ? "Status: " + f.status : "", f.user.length ? f.user.length + " user(s)" : ""].filter(Boolean).join(" \xB7 ");
+}
+function cxDrillPdf() {
+  let D = CXREP.drill, list = cxRepSel(D.spec), a = cxAgg(list);
+  cxDoPrint(cxPrintHead(D.spec.title || "Entries", a.n + " entries \xB7 Repaired " + a.o + " \xB7 Faulty " + a.f + " \xB7 Pending " + a.p) + '<div class="sec"><div class="tw">' + cxDrillTable(list, !1, 5000) + "</div></div>");
+}
+/* ---------- Excel (ExcelJS with chart images; SheetJS fallback without images) ---------- */
+function cxLoadExcelJS() {
+  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+  if (CXEJ) return CXEJ;
+  let urls = ["https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js", "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"];
+  CXEJ = new Promise((res) => {
+    let i = 0, next = () => {
+      if (i >= urls.length) { CXEJ = null; return res(null); }
+      let s = document.createElement("script");
+      s.src = urls[i++];
+      s.onload = () => (window.ExcelJS ? res(window.ExcelJS) : next());
+      s.onerror = next;
+      document.head.appendChild(s);
+    };
+    next();
+  });
+  return CXEJ;
+}
+function cxSheetName(n, used) {
+  n = String(n || "Sheet").replace(/[\[\]:*?\/\\]/g, " ").trim().slice(0, 31) || "Sheet";
+  let b = n, i = 2;
+  while (used.has(n.toLowerCase())) n = b.slice(0, 27) + " " + i++;
+  used.add(n.toLowerCase());
+  return n;
+}
+async function cxXlsx(sheets, images, fname) {
+  let X = await cxLoadExcelJS();
+  if (!X) return cxXlsxFallback(sheets, fname);
+  let wb = new X.Workbook(), used = new Set();
+  wb.creator = _.name; wb.created = new Date();
+  sheets.forEach((s) => {
+    let ws = wb.addWorksheet(cxSheetName(s.name, used)), cols = 0;
+    s.grid.forEach((r) => (cols = Math.max(cols, r.length)));
+    s.grid.forEach((r, ri) => {
+      let row = ws.getRow(ri + 1);
+      for (let c = 0; c < cols; c++) {
+        let cell = r[c];
+        if (!cell) continue;
+        let x = row.getCell(c + 1);
+        x.value = cell.v;
+        if (cell.pct) x.numFmt = "0%";
+        if (cell.h) { x.font = { bold: !0, color: { argb: "FFFFFFFF" } }; x.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17426B" } }; x.alignment = { horizontal: "center", vertical: "middle", wrapText: !0 }; }
+      }
+    });
+    (s.merges || []).forEach((m) => { try { ws.mergeCells(m[0], m[1], m[2], m[3]); } catch (e) {} });
+    for (let c = 1; c <= cols; c++) { let w = 8; s.grid.forEach((r) => { let v = r[c - 1] && r[c - 1].v; w = Math.max(w, Math.min(42, String(v == null ? "" : v).length + 2)); }); ws.getColumn(c).width = w; }
+  });
+  if (images && images.length) {
+    let ws = wb.addWorksheet(cxSheetName("Charts", used)), row = 1;
+    images.forEach((im) => {
+      let idx = wb.addImage({ base64: im.data, extension: "png" });
+      ws.addImage(idx, { tl: { col: 0, row: row - 1 }, ext: { width: im.w, height: im.h } });
+      row += Math.ceil(im.h / 20) + 2;
+    });
+  }
+  let buf = await wb.xlsx.writeBuffer();
+  nu([buf], fname, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+}
+async function cxXlsxFallback(sheets, fname) {
+  try {
+    let S = await Ed(), wb = S.utils.book_new(), used = new Set();
+    sheets.forEach((s) => S.utils.book_append_sheet(wb, S.utils.aoa_to_sheet(s.grid.map((r) => r.map((c) => (c ? c.v : "")))), cxSheetName(s.name, used)));
+    S.writeFile(wb, fname);
+    R("Excel saved without chart images (chart library could not load). Use PDF for charts.");
+  } catch (e) { R("Excel library could not load. Check the internet connection."); }
+}
+async function cxRepXlsAll() {
+  if (!CXREP.ready) return R("Report is still loading.");
+  R("Preparing Excel\u2026");
+  let f = CXREP.f, sheets = [],
+    sum = [["Report", "All Reports - " + V.app], ["Report date (Day-1)", CXREP.rd], ["Months", cxRepMonths()], ["Locations", f.loc.length ? f.loc.map(Vt).join(", ") : "All"], ["Types", f.type.length ? f.type.join(", ") : "All"], ["Status filter", f.status], ["Generated", new Date().toLocaleString()], ["Generated by", _.name], ["", ""], ...CXREP.sumRows];
+  sheets.push({ name: "Summary", grid: sum.map((r) => r.map((v) => ({ v }))) });
+  document.querySelectorAll("#rpbody .sec[data-rptitle]").forEach((sec) => { let tb = sec.querySelector("table"); if (tb) { let g = cxTableGrid(tb); sheets.push({ name: sec.dataset.rptitle, grid: g.grid, merges: g.merges }); } });
+  sheets.push({ name: "Raw data", grid: cxGridFromMatrix(cxRawMatrix([...CXREP.items].sort((a, b) => (a.d < b.d ? 1 : -1)))) });
+  let images = [];
+  document.querySelectorAll("#rpbody canvas[data-cx]").forEach((cv) => { let dn = cv.closest(".cxdn"), p = cxChartPng(cv.dataset.cx, dn ? 520 : 900, dn ? 300 : 340); p && images.push(p); });
+  await cxXlsx(sheets, images, "all_reports_" + CXREP.rd + ".xlsx");
+  F("Downloaded report Excel", CXREP.rd);
+}
+async function cxDrillXls() {
+  let D = CXREP.drill, list = cxRepSel(D.spec), a = cxAgg(list);
+  R("Preparing Excel\u2026");
+  await cxXlsx([{ name: "Summary", grid: [[{ v: "Selection" }, { v: D.spec.title || "" }], [{ v: "Entries" }, { v: a.n }], [{ v: "Repaired" }, { v: a.o }], [{ v: "Faulty" }, { v: a.f }], [{ v: "Pending" }, { v: a.p }], [{ v: "Generated" }, { v: new Date().toLocaleString() }]] }, { name: "Entries", grid: cxGridFromMatrix(cxRawMatrix(list)) }], [], "report_entries_" + Ll() + ".xlsx");
+}
+
+/* =================== v3 part D: events =================== */
+function cxRepAccess(a) { return `<h3 class="sh">\u{1F4D1} All Reports</h3><label class="mi"><input type="checkbox" data-ac="f|rep" ${cxFlagOn(a, "rep") ? "checked" : ""}><span>Can open <b>All Reports</b> (customizable report, click-through to entries, downloads)</span></label>`; }
+function cxChange3(e) {
+  let d = e.dataset;
+  if (d.cxdm !== void 0) { cxDmSave(+e.value); return true; }
+  if (d.rpsh) { CXREP.show[d.rpsh] = e.checked ? 1 : 0; cxRepSave(); z(); return true; }
+  if (d.rpl) { cxTog(CXREP.f.loc, d.rpl, e.checked); cxRepSave(); z(); return true; }
+  if (d.rpty) { cxTog(CXREP.f.type, d.rpty, e.checked); cxRepSave(); z(); return true; }
+  if (d.rpu) { cxTog(CXREP.f.user, d.rpu, e.checked); cxRepSave(); z(); return true; }
+  if (d.rpf) { if (d.rpf === "months") CXREP.f.months = +e.value; else CXREP.f[d.rpf] = e.value; cxRepSave(); z(); return true; }
+  if (d.rpc) { CXREP.cust[d.rpc] = e.value; cxRepSave(); z(); return true; }
+  return false;
+}
+function cxInit4() {
+  Object.assign(ge, {
+    rpd: (i) => { let s = CXREP.specs[+i]; s && cxRepOpenSpec(s); },
+    rpcfg: () => { CXREP.open = !CXREP.open; z(); },
+    rpref: () => { CXREP.tried = !0; cxRepRefresh(!0); },
+    rpcsv: () => { if (!CXREP.ready) return; cxCsv(cxRawMatrix([...CXREP.items].sort((a, b) => (a.d < b.d ? 1 : -1))), "all_reports_raw"); F("Downloaded report CSV", CXREP.rd); },
+    rpxls: () => cxRepXlsAll(),
+    rppdf: () => cxRepPdf(),
+    rpreset: () => { CXREP.f = { date: "", months: 4, loc: [], type: [], user: [], status: "all" }; CXREP.show = { kpi: 1, utbl: 1, msum: 1, mtype: 1, cmt: 1, cter: 1, lmon: 1, cml: 1, csh: 1, cust: 1 }; cxRepSave(); z(); },
+  });
+}
+document.addEventListener("click", (e) => {
+  let cv = e.target;
+  if (!cv || cv.tagName !== "CANVAS" || !cv.dataset.cx || cv.dataset.cx.slice(0, 3) !== "rp|") return;
+  let fn = CXREPCLK[cv.dataset.cx];
+  if (!fn || !cv.__m) return;
+  let r = cv.getBoundingClientRect(), h = cv.__m.hit(e.clientX - r.left, e.clientY - r.top);
+  h && h.i >= 0 && fn(h.i);
+});
+try { if (localStorage.getItem("side_off") === "1") document.body.classList.add("side-off"); } catch (e) {}
 
 /* ---------- hook into existing functions (runtime wrappers) ---------- */
 {
@@ -6973,17 +7746,25 @@ function cxInit3() {
     });
   };
   let _b1 = b1;
-  b1 = function () { return (vt() ? cxSetExtra() : "") + _b1(); };
+  b1 = function () { return (vt() ? cxSetExtra() + cxSetExtra2() : "") + _b1(); };
   let _z = z;
-  z = function () { if (_ && at === "ach") { cxAchRender(); return; } return _z.apply(this, arguments); };
+  z = function () {
+    if (_ && at === "ach") { cxAchRender(); return; }
+    if (_ && at === "rep") { cxRepRender(); return; }
+    return _z.apply(this, arguments);
+  };
   let _c1 = c1;
   c1 = function () {
     let s = _c1();
     try {
-      if (_ && Ma().length) {
+      if (_) {
+        let add = [];
+        if (Ma().length) add.push({ id: "ach", ic: "\u{1F3C6}", label: "Achievements" });
+        if (cxCan("rep")) add.push({ id: "rep", ic: "\u{1F4D1}", label: "All Reports" });
         let i = s.items.findIndex((x) => x.id === "inv");
-        s.items.splice(i >= 0 ? i + 1 : s.items.length, 0, { id: "ach", ic: "\u{1F3C6}", label: "Achievements" });
+        s.items.splice(i >= 0 ? i + 1 : s.items.length, 0, ...add);
         if (at === "ach") s.title = "\u{1F3C6} Achievements";
+        if (at === "rep") s.title = "\u{1F4D1} All Reports";
       }
     } catch (e) {}
     return s;
@@ -6993,25 +7774,569 @@ function cxInit3() {
     let el = _Nb();
     try {
       let sh = pt.shell;
-      if (!el || !sh || !sh.items.some((x) => x.id === "ach")) return el;
-      let top = [...el.props.children], si = top.findIndex((c) => c && c.props && c.props.id === "side");
-      if (si < 0) return el;
-      let side = top[si], sk = [...side.props.children], ii = sk.findIndex((c) => c && c.props && c.props.id === "inv");
-      ii = ii < 0 ? sk.length - 1 : ii;
-      let go = () => { Nt.nav("ach"); let o = document.getElementById("ov"); o && !o.classList.contains("hide") && o.click(); };
-      sk.splice(ii + 1, 0, w.jsx("a", { className: sh.view === "ach" ? "on" : "", role: "button", tabIndex: 0, onClick: go, onKeyDown: (ev) => { ev.key === "Enter" && go(); }, children: "\u{1F3C6} Achievements" }, "ach"));
-      top[si] = Et.cloneElement(side, { children: sk });
-      return Et.cloneElement(el, { children: top });
+      if (!el || !sh) return el;
+      let tops = [...el.props.children], si = tops.findIndex((c) => c && c.props && c.props.id === "side"), mi = tops.findIndex((c) => c && c.props && c.props.className === "main");
+      if (si >= 0) {
+        let side = tops[si], sk = [...side.props.children], ii = sk.findIndex((c) => c && c.props && c.props.id === "inv");
+        ii = ii < 0 ? sk.length - 1 : ii;
+        let go = (id) => () => { Nt.nav(id); let o = document.getElementById("ov"); o && !o.classList.contains("hide") && o.click(); },
+          extra = sh.items.filter((x) => x.id === "ach" || x.id === "rep").map((x) => w.jsx("a", { className: sh.view === x.id ? "on" : "", role: "button", tabIndex: 0, onClick: go(x.id), onKeyDown: (ev) => { ev.key === "Enter" && go(x.id)(); }, children: x.ic + " " + x.label }, x.id));
+        sk.splice(ii + 1, 0, ...extra);
+        tops[si] = Et.cloneElement(side, { children: sk });
+      }
+      if (mi >= 0) {
+        let main = tops[mi], mk = [...main.props.children], ti = mk.findIndex((c) => c && c.props && c.props.className === "top");
+        if (ti >= 0) {
+          let tp = mk[ti], tk = [...tp.props.children];
+          tk.unshift(w.jsx("button", { className: "hb2", title: "Show / hide menu", "aria-label": "Show or hide menu", onClick: () => { let on = document.body.classList.toggle("side-off"); try { localStorage.setItem("side_off", on ? "1" : "0"); } catch (e) {} }, children: "\u2630" }, "hb2"));
+          mk[ti] = Et.cloneElement(tp, { children: tk });
+          tops[mi] = Et.cloneElement(main, { children: mk });
+        }
+      }
+      return Et.cloneElement(el, { children: tops });
     } catch (e) { return el; }
   };
+  let _cf = cxFlagOn;
+  cxFlagOn = function (a, f) {
+    if (f === "ov" || f === "rep") return !!(a && a.custom && a.flags.includes("v2") && a.flags.includes(f));
+    return _cf(a, f);
+  };
+  let _ck = cxKey;
+  cxKey = (col) => _ck(col) + "|m" + cxDM();
+  let _cxFull = cxFull, _cxInc = cxInc;
+  cxFull = async function (col, st, fresh) {
+    let s = cxDMStart();
+    if (!s) return _cxFull(col, st, fresh);
+    let rows = await cxFetchSince(col, "createdAt", s);
+    return { rows, srv: cxMaxTs(rows) || s, resumed: false, t0: Date.now() };
+  };
+  cxInc = async function (col, st, rows, srv) {
+    let s = cxDMStart();
+    if (!s) return _cxInc(col, st, rows, srv);
+    let map = new Map(rows.filter((r) => cxTs(r.createdAt) >= s).map((r) => [r.id, r])), maxSrv = srv;
+    for (let k = 0; k < 2; k++) {
+      let since = srv - CX_SKEW, [a, b] = await Promise.all([cxFetchSince(col, "createdAt", Math.max(since, s)), cxFetchSince(col, "updatedAt", since)]);
+      for (let r of [...a, ...b]) { if (cxTs(r.createdAt) >= s) map.set(r.id, r); maxSrv = Math.max(maxSrv, cxTs(r.createdAt), cxTs(r.updatedAt)); }
+      let n = (await Zb(Gn(Pe(O, col), tu("createdAt", ">=", Zv.fromDate(new Date(s)))))).data().count;
+      if (n < map.size) await cxTomb(col, (st.at || srv) - 864e5, map);
+      if (n === map.size) return { ok: true, rows: [...map.values()], srv: maxSrv };
+    }
+    return { ok: false };
+  };
   let _cah = cxAccessHtml;
-  cxAccessHtml = function (a, e) { return _cah(a, e) + cxAchAccess(a); };
+  cxAccessHtml = function (a, e) { return _cah(a, e) + cxRepAccess(a) + cxAchAccess(a); };
   let _cc = cxChange;
   cxChange = function (e) { return cxChange2(e) || _cc(e); };
   let _ci2 = cxInit2;
   cxInit2 = function () { _ci2(); cxInit3(); };
   let _coa = cxOnAuth;
   cxOnAuth = function () { _coa(); CXA.d = {}; CXA.cat = ""; CXDS.sel.clear(); CXXS.clear(); };
+}
+
+
+/* ---------- BULK ENTRY (10+ entries at once) ---------- */
+var CXBK = null;
+var cxBkN = (s) => String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, "");
+var cxBkCfg = () => (lt.meta || {}).bulk || {};
+var cxBkSecOn = (t) => !!E[t] && (Array.isArray(cxBkCfg().secs) ? cxBkCfg().secs.includes(t) : /harn|slave/i.test(E[t].title || ""));
+var cxBkUserOn = () => vt() || (!!_ && (!!cxBkCfg().all || (cxBkCfg().users || []).includes(_.uid)));
+var cxBkCan = (t) => !!_ && cxBkSecOn(t) && cxBkUserOn() && Ot(t, "a");
+var cxBkSerialKey = (t) => y0(t) || (za(t).find((f) => /serial|sr\.? ?no/i.test(f[1])) || [])[0] || "";
+
+function cxBkDate(v) {
+  if (typeof v === "number" && v > 20000 && v < 80000) return new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10);
+  let s = String(v || "").trim(), m;
+  if (!s) return "";
+  if ((m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/))) s = m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+  let d = new Date(s + "T00:00:00Z");
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : null;
+}
+
+/* one grid row -> the same object the normal entry form produces */
+function cxBkRecord(t, v, other) {
+  let c = {}, qty = {}, bad = [], filled = false, fields = za(t), first = E[t].fields[0][0];
+  for (let [k, label, type] of fields) {
+    let raw = String(v[k] == null ? "" : v[k]).trim();
+    if (raw && k !== first && k !== "repairLocation") filled = true;
+    if (type === "multi") {
+      let opts = Ie(t, k);
+      c[k] = [];
+      raw.split(";").map((s) => s.trim()).filter(Boolean).forEach((p) => {
+        let n = 1, hit = opts.find((o) => cxBkN(o) === cxBkN(p)), m;
+        if (!hit && (m = p.match(/^(.*?)\s*[x\u00d7*]\s*(\d+)$/i))) { n = +m[2] || 1; hit = opts.find((o) => cxBkN(o) === cxBkN(m[1])); }
+        if (!hit) return bad.push(label + ': "' + p + '" list me nahi hai');
+        c[k].includes(hit) || c[k].push(hit);
+        if (n > 1) qty[hit] = n;
+      });
+    } else if (type === "sel") {
+      let opts = Ie(t, k), extra = "", m = raw.match(/^([^:]+):\s*(.+)$/);
+      let hit = opts.find((o) => cxBkN(o) === cxBkN(raw));
+      if (!hit && m && (hit = opts.find((o) => ki(o) && cxBkN(o) === cxBkN(m[1])))) extra = m[2];
+      if (raw && opts.length && !hit) bad.push(label + ': "' + raw + '" dropdown me nahi hai');
+      c[k] = hit || raw;
+      if (ki(c[k]) && (extra || other[k])) c[k + "Other"] = extra || other[k];
+    } else if (type === "date") {
+      let d = cxBkDate(raw);
+      if (d === null) bad.push(label + ": date galat hai (DD-MM-YYYY likhein)");
+      c[k] = d || "";
+    } else c[k] = raw;
+  }
+  if (fields.some((f) => f[2] === "multi")) c.partQty = qty;
+  if (!c[first] && E[t].fields[0][2] === "date") c[first] = Ll();
+  if (!filled) bad.push("Row khali hai");
+  return { data: c, bad };
+}
+
+function cxBkInput(t, f, val, attr) {
+  let [k, , type] = f, a = `${attr} data-k="${A(k)}" style="margin:0;min-width:130px"`;
+  if (type === "sel") {
+    let o = [...Ie(t, k)];
+    val && !o.includes(val) && o.push(val);
+    return `<select ${a}><option value="">\u2014</option>${o.map((x) => `<option ${x === val ? "selected" : ""}>${A(x)}</option>`).join("")}</select>`;
+  }
+  let ty = type === "date" || type === "datetime-local" || type === "number" ? type : "text";
+  return `<input type="${ty}" ${a} value="${A(val || "")}"${type === "multi" ? ' placeholder="Part A x2; Part B"' : ""}>`;
+}
+
+function cxBkDraw() {
+  let box = N("#bkrows"), t = CXBK.t, fields = za(t);
+  if (!box) return;
+  N("#bkgo").textContent = "Save all (" + CXBK.rows.length + ")";
+  box.innerHTML = CXBK.rows.length
+    ? `<table><thead><tr><th>#</th>${fields.map((f) => `<th>${A(f[1])}</th>`).join("")}<th></th></tr></thead><tbody>${CXBK.rows.map((r, i) => `<tr><td>${i + 1}</td>${fields.map((f) => `<td>${cxBkInput(t, f, r.v[f[0]], `data-r="${i}"`)}</td>`).join("")}<td><button class="red" data-bkdel="${i}" title="Remove row">\u00d7</button></td></tr>${r.err ? `<tr><td></td><td colspan="${fields.length + 1}" style="color:#dc2626;text-align:left">\u26a0 ${A(r.err)}</td></tr>` : ""}`).join("")}</tbody></table>`
+    : '<p class="note">Abhi koi row nahi hai. Upar "Rows banayein" dabayein ya file upload karein.</p>';
+}
+
+function cxBkAdd(list) {
+  let room = 200 - CXBK.rows.length;
+  list.slice(0, room).forEach((v) => CXBK.rows.push({ v, id: id(), err: "" }));
+  if (list.length > room) R("Ek baar me maximum 200 entries. Baaki agle batch me daalein.");
+  cxBkDraw();
+}
+
+function cxBkCommon() {
+  let v = {}, other = {};
+  document.querySelectorAll("#bkcommon [data-k]").forEach((el) => (v[el.dataset.k] = el.value));
+  document.querySelectorAll("#bkcommon [data-other]").forEach((el) => (other[el.dataset.other] = el.value.trim()));
+  return { v, other };
+}
+
+async function cxBkTemplate() {
+  let t = CXBK.t, fields = za(t), X = await Ed(), wb = X.utils.book_new();
+  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([fields.map((f) => f[1])]), "Entries");
+  let lists = fields.filter((f) => f[2] === "sel" || f[2] === "multi").map((f) => [f[1], ...Ie(t, f[0])]);
+  if (lists.length) {
+    let n = Math.max(...lists.map((l) => l.length));
+    X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(Array.from({ length: n }, (x, i) => lists.map((l) => l[i] || ""))), "Dropdown values");
+  }
+  X.writeFile(wb, "bulk-" + (E[t].title || "entries").replace(/[^a-z0-9]+/gi, "-") + ".xlsx");
+}
+
+async function cxBkUpload(file) {
+  let t = CXBK.t, fields = za(t), X = await Ed(),
+    csv = /\.csv$/i.test(file.name),
+    wb = csv ? X.read(await file.text(), { type: "string", raw: true }) : X.read(await file.arrayBuffer(), { type: "array" }),
+    aoa = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: true }),
+    head = (aoa[0] || []).map(cxBkN),
+    map = fields.map((f) => [f, head.findIndex((h) => h && (h === cxBkN(f[1]) || h === cxBkN(f[0])))]);
+  if (!map.some((m) => m[1] >= 0)) return R("File ke column naam match nahi hue. Pehle Template download karein.");
+  let common = cxBkCommon().v,
+    list = aoa.slice(1).filter((r) => r.some((x) => String(x).trim() !== "")).map((r) => {
+      let v = { ...common };
+      map.forEach(([f, i]) => {
+        if (i < 0 || String(r[i]).trim() === "") return;
+        let x = String(r[i]).trim();
+        v[f[0]] = f[2] === "date" ? cxBkDate(r[i]) || x : x;
+      });
+      return v;
+    });
+  if (!list.length) return R("File me koi entry nahi mili.");
+  cxBkAdd(list);
+  R(list.length + " rows file se aayi. Check karke Save all dabayein.");
+}
+
+async function cxBkSave() {
+  let S = CXBK, t = S.t, other = cxBkCommon().other;
+  if (!cxBkCan(t)) return R("Aapko bulk entry ki permission nahi hai.");
+  if (!S.rows.length) return R("Pehle rows banayein.");
+  let recs = S.rows.map((r) => {
+    let x = cxBkRecord(t, r.v, other);
+    r.err = x.bad.join("; ");
+    return { r, data: x.data };
+  });
+  if (recs.some((x) => x.r.err)) { cxBkDraw(); return R("Laal wali rows theek karein. Abhi kuch save nahi hua."); }
+  let sk = cxBkSerialKey(t), sr = sk ? recs.map((x) => cxNs(x.data[sk])).filter(Boolean) : [],
+    rep = [...new Set(sr.filter((s, i) => sr.indexOf(s) !== i))];
+  if (rep.length && cxCat(t) === "other" && !(await ie("Serial number repeat ho rahe hain: " + rep.slice(0, 5).join(", ") + ". Phir bhi save karein?"))) return;
+  if (!(await ie(recs.length + " alag-alag entries \"" + gt(t) + "\" me save karein?"))) return;
+  S.busy = true;
+  let modal = N("#modal"), lock = [...modal.querySelectorAll("button,input,select,textarea")];
+  lock.forEach((el) => (el.disabled = true));
+  let done = 0, fails = 0, names = [];
+  for (let { r, data } of recs) {
+    N("#bkgo").textContent = "Saving " + (done + 1) + " / " + recs.length + "\u2026";
+    let meta = { createdBy: _.uid, createdByName: _.name, createdByRole: _.role },
+      mod = { module: t, loc: E[t].loc, entryDate: eu(data) },
+      rec = { ...data, ...meta, ...mod, createdAt: $e() },
+      ok = false;
+    try {
+      await Hv(t, r.id, rec, null, data);
+      ok = true;
+    } catch (e) {
+      r.err = (e && (e.message || e.code)) || "Save nahi hua";
+      /* a slow save may already be on the server: look before calling it failed */
+      try { let s = await Da(H(O, E[t].col, r.id)); ok = s.exists(); } catch (x) {}
+    }
+    if (ok) {
+      done++; fails = 0; S.rows = S.rows.filter((x) => x !== r);
+      U[t].rows.some((x) => x.id === r.id) || U[t].rows.unshift({ id: r.id, ...data, ...meta, ...mod, createdAt: new Date() });
+      names.push(Gc(t, data));
+    } else if (++fails >= 3) break;
+  }
+  S.busy = false;
+  U[t].search = null;
+  lock.forEach((el) => (el.disabled = false));
+  done && F("Bulk added " + done + " " + gt(t) + " entries", names.join(", ").slice(0, 290));
+  z();
+  if (!S.rows.length) { modal.classList.add("hide"); R(done + " entries save ho gayi"); }
+  else { cxBkDraw(); R(done + " save hui, " + S.rows.length + " baaki hain. Error dekhkar Save all dobara dabayein."); }
+}
+
+function cxBkOpen() {
+  let t = Fe();
+  if (!cxBkCan(t)) return;
+  let fields = za(t), m = N("#modal"), first = E[t].fields[0][0], sk = cxBkSerialKey(t);
+  /* keep unsaved rows if the window was closed by mistake */
+  let keep = CXBK && CXBK.t === t && CXBK.uid === _.uid ? CXBK.rows : [];
+  CXBK = { t, uid: _.uid, rows: keep, busy: false };
+  let def = (k) => (k === first && E[t].fields[0][2] === "date" ? Ll() : k === "repairLocation" ? Wv(E[t].loc) : "");
+  m.innerHTML = `<div class="box" style="width:1100px;max-width:96vw"><h2 style="color:var(--acc);margin-bottom:6px">\u{1F4E5} Bulk Entry \u2014 ${A(gt(t))}</h2>
+  <p class="note">Har row ek <b>alag entry</b> banegi, aapke naam (<b>${A(_.name)}</b>) se.</p>
+  <h3 class="sh">1. Jo sab me same hai, yahan bharein</h3>
+  <div class="g" id="bkcommon">${fields.map((f) => `<div><label>${A(f[1])}</label>${cxBkInput(t, f, def(f[0]), "")}${f[2] === "sel" && Ie(t, f[0]).some(ki) ? `<input data-other="${A(f[0])}" placeholder="Other ho to detail" style="margin-top:4px">` : ""}${f[2] === "multi" ? `<select data-part="${A(f[0])}" style="margin-top:4px"><option value="">+ Part jodein</option>${Ie(t, f[0]).map((x) => `<option>${A(x)}</option>`).join("")}</select>` : ""}</div>`).join("")}</div>
+  <h3 class="sh">2. Rows banayein</h3>
+  <div class="row"><label style="margin:0">Kitni entries</label><input id="bkn" type="number" min="1" max="200" value="10" style="width:90px;margin:0"><button id="bkmake">Rows banayein</button></div>
+  ${sk ? '<textarea id="bksr" rows="3" placeholder="Serial numbers (optional) \u2014 ek line me ek. Jitni lines, utni rows."></textarea>' : ""}
+  <div class="row"><button class="gry" id="bktpl">\u2B07 Template download</button><button class="grn" id="bkup">\u2B06 Excel / CSV upload</button><input type="file" id="bkfile" accept=".xlsx,.xls,.csv" class="hide"></div>
+  <h3 class="sh">3. Check karke save karein</h3>
+  <div class="tw" id="bkrows" style="max-height:45vh;overflow:auto"></div>
+  <div class="row" style="margin-top:14px"><button id="bkgo">Save all</button><button class="gry" id="bkclr">Sab rows hatayein</button><button class="gry" id="bkx">Close</button></div></div>`;
+  m.classList.remove("hide");
+  m.oninput = null;
+  m.onchange = (e) => {
+    let d = e.target.dataset;
+    if (d.r !== void 0) { let r = CXBK.rows[+d.r]; r && (r.v[d.k] = e.target.value); }
+    if (d.part && e.target.value) {
+      let inp = m.querySelector('#bkcommon [data-k="' + d.part + '"]');
+      inp.value = (inp.value ? inp.value + "; " : "") + e.target.value;
+      e.target.value = "";
+    }
+  };
+  N("#bkmake").onclick = () => {
+    let lines = sk ? N("#bksr").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean) : [],
+      n = lines.length || Math.min(200, Math.max(1, Math.floor(+N("#bkn").value || 0))),
+      common = cxBkCommon().v;
+    cxBkAdd(Array.from({ length: n }, (x, i) => (lines.length ? { ...common, [sk]: lines[i] } : { ...common })));
+    sk && (N("#bksr").value = "");
+  };
+  N("#bkrows").onclick = (e) => {
+    let b = e.target.closest("[data-bkdel]");
+    if (b && !CXBK.busy) { CXBK.rows.splice(+b.dataset.bkdel, 1); cxBkDraw(); }
+  };
+  N("#bktpl").onclick = () => cxBkTemplate().catch(J);
+  N("#bkup").onclick = () => N("#bkfile").click();
+  N("#bkfile").onchange = (e) => { let f = e.target.files[0]; e.target.value = ""; f && cxBkUpload(f).catch(J); };
+  N("#bkgo").onclick = () => !CXBK.busy && cxBkSave().catch(J);
+  N("#bkclr").onclick = () => { CXBK.rows = []; cxBkDraw(); };
+  N("#bkx").onclick = () => !CXBK.busy && m.classList.add("hide");
+  cxBkDraw();
+}
+
+/* ---- Admin Settings: which sections show Bulk Entry, and who gets it ---- */
+function cxBkSettings() {
+  let c = cxBkCfg(),
+    tick = (attr, on, txt) => `<label class="mi"><input type="checkbox" ${attr} ${on ? "checked" : ""}><span>${txt}</span></label>`,
+    grid = (h) => `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 12px">${h}</div>`,
+    secs = W.flatMap((l) => l.mods.filter((m) => E[m]).map((m) => tick(`data-bksec="${A(m)}"`, cxBkSecOn(m), `${A(l.menu)} \u203a <b>${A(E[m].title)}</b>`))).join(""),
+    users = Kt.filter((u) => u.role === "user" && !u.disabled).map((u) => tick(`data-bkusr="${A(u.id)}"`, (c.users || []).includes(u.id), `${A(u.name)} <small style="color:var(--mut)">${A(u.email)}</small>`)).join("");
+  return `<div class="sec"><h2>\u{1F4E5} Bulk Entry (10+ entries at once)</h2>
+  <p class="note">Admin aur Owner ko hamesha milta hai. User ko us section me "Add" access bhi hona chahiye. Change ke baad user ek baar page refresh kare.</p>
+  <h3 class="sh">Kis section me dikhana hai</h3>${grid(secs)}
+  <h3 class="sh">Kisko dena hai</h3>${tick('id="bkall"', !!c.all, "<b>Sabhi users</b> (jinke paas Add access hai)")}${grid(users || '<p class="note">Koi active user nahi.</p>')}
+  <button data-a="bksave">Save Bulk Entry setting</button></div>`;
+}
+
+{
+  let _y = y1;
+  y1 = function (t) {
+    let h = _y(t);
+    return cxBkCan(t) ? h.replace('<button data-a="new">+ New Entry</button>', '<button data-a="new">+ New Entry</button><button class="grn" data-a="bkopen">\u{1F4E5} Bulk Entry (10+)</button>') : h;
+  };
+  let _b = b1;
+  b1 = function () { return (vt() ? cxBkSettings() : "") + _b(); };
+  let _i = cxInit2;
+  cxInit2 = function () {
+    _i();
+    Object.assign(ge, {
+      bkopen: () => cxBkOpen(),
+      bksave: async () => {
+        if (!vt()) return;
+        let pick = (a) => [...document.querySelectorAll("[" + a + "]:checked")].map((el) => el.getAttribute(a)),
+          bulk = { secs: pick("data-bksec"), users: pick("data-bkusr"), all: !!N("#bkall").checked };
+        try {
+          await Ue($t(H(O, "config", "meta"), { bulk }, { merge: !0 }));
+          lt.meta = { ...(lt.meta || {}), bulk };
+          R("Bulk Entry setting saved");
+          F("Changed bulk entry setting", bulk.secs.length + " section(s), " + (bulk.all ? "all users" : bulk.users.length + " user(s)"));
+          z();
+        } catch (e) { J(e); }
+      },
+    });
+  };
+  let _o = cxOnAuth;
+  cxOnAuth = function () { _o(); CXBK = null; };
+}
+
+
+/* ---------- OVERALL ANALYTICS v2: every section type, type-wise repeats / series, row transfer ---------- */
+var CXOT = {}, CXDTYPE = "", CXPS = new Set();
+CXOV.push(...CXLS.filter((o) => ["daily", "users", "col", "parts", "pdi", "tat", "log"].includes(o[0])));
+CXOV.find((o) => o[0] === "kpi")[3] = "Combined and type-wise totals";
+CXOV.find((o) => o[0] === "mix")[3] = "Status split of every section type";
+
+/* type of a section: battery, charger, or one type per extra section name (whichever columns it was created with) */
+var cxTy = (t) => {
+  let k = E[t].sec ? "o_" + cxBkN(E[t].title) : cxCat(t) === "battery" ? "battery" : "charger";
+  if (k.startsWith("o_")) bd[k] = E[t].ic + " " + A(E[t].title);
+  return k;
+};
+var cxTyName = (k, mods) => (k === "battery" ? "Battery" : k === "charger" ? "Charger" : E[mods.find((t) => cxTy(t) === k)]?.title || k);
+var cxTyList = (mods) => [...new Set(mods.map(cxTy))].sort((a, b) => (a === "battery" ? 0 : a === "charger" ? 1 : 2) - (b === "battery" ? 0 : b === "charger" ? 1 : 2));
+
+/* ---------- wrong-section entries: keep Charger sections clean ---------- */
+var cxSlaveRe = /slave|harness|connector/i, cxNoSrRe = /^\s*(missing|na|n\/a|nil|none|-+)\s*$/i;
+var cxSlaveSec = (loc) => ((W.find((l) => l.id === loc) || {}).mods || []).find((t) => E[t] && E[t].sec && cxSlaveRe.test(E[t].title));
+var cxWrong = (t, p) => {
+  if (!E[t] || cxTy(t) !== "charger") return "";
+  let sr = String(p[cxBkSerialKey(t)] || "").trim();
+  return cxSlaveRe.test(sr) ? "part" : cxNoSrRe.test(sr) ? "nosr" : "";
+};
+function cxWrongMsg(t, a, old) {
+  let k = E[t] && cxWrong(t, a);
+  if (!k) return "";
+  let key = cxBkSerialKey(t);
+  /* old entries can still be edited / closed as long as the serial is not changed */
+  if (old && cxNs(old[key]) === cxNs(a[key])) return "";
+  let s = cxSlaveSec(E[t].loc), where = s ? '"' + E[s].title + '"' : "Slave Card section";
+  return k === "part"
+    ? "Slave card / harness / connector ki entry Charger me nahi hoti. Ise " + where + " me karein."
+    : '"Missing / NA" serial number nahi hai. Slave card / connector ho to ' + where + " me karein. Charger ka sticker gayab ho to NOSR-1, NOSR-2 jaisa number likhein.";
+}
+var cxWrongKeys = () => Ma().flatMap((l) => l.mods).filter((t) => E[t] && Ot(t, "v")).flatMap((t) => U[t].rows.filter((p) => cxWrong(t, p)).map((p) => ({ t, k: t + "|" + p.id })));
+function cxWrongBox() {
+  if (!vt()) return "";
+  let list = cxWrongKeys();
+  if (!list.length) return '<p class="note">\u2705 Loaded data ke Charger section me Missing / NA / Slave card / Connector wali koi entry nahi hai.</p>';
+  let per = W.map((l) => [l.menu, list.filter((x) => E[x.t].loc === l.id).length]).filter((x) => x[1]);
+  return `<div class="alert danger">Charger section me <b>${list.length}</b> galat entries hain (${per.map((x) => A(x[0]) + ": " + x[1]).join(", ")}). <button data-a="cxwrong">\u2194 Slave Card section me bhejein</button></div>`;
+}
+function cxWrongOpen() {
+  cxXferOpen(new Set(cxWrongKeys().map((x) => x.k)));
+  /* pre-select the slave card section of each location */
+  document.querySelectorAll("[data-xfdest]").forEach((sel) => {
+    let o = [...sel.options].find((o) => o.value && E[o.value].sec && cxSlaveRe.test(E[o.value].title));
+    o && (sel.value = o.value);
+  });
+}
+
+/* repeated serials: count per type + choose which type to check (location and overall pages) */
+{
+  let _dup = cxSecDup;
+  cxSecDup = function (items) {
+    let list = items.map((x) => ({ ...x, cat: cxTy(x.k), sr: x.sr || String(x.p[cxBkSerialKey(x.k)] || "").trim() })),
+      mods = [...new Set(list.map((x) => x.k))],
+      types = cxTyList(Ma().flatMap((l) => l.mods).filter((t) => Ot(t, "v") && (fl === "all" || E[t].loc === CXV.loc))),
+      groups = cxDupClusters(list, CXDS.win),
+      count = (k) => new Set(groups.filter((g) => g.cat === k).map((g) => cxNs(g.sr))).size;
+    if (CXDTYPE && !types.includes(CXDTYPE)) CXDTYPE = "";
+    let html = _dup(CXDTYPE ? list.filter((x) => x.cat === CXDTYPE) : list),
+      btn = (k, label, n) => `<button class="${CXDTYPE === k ? "" : "gry"}" data-a="cxdtype" data-i="${A(k)}">${A(label)}: <b>${n}</b></button>`,
+      bar = `<div class="row cxtool">${btn("", "All types", types.reduce((a, k) => a + count(k), 0))}${types.map((k) => btn(k, cxTyName(k, Object.keys(E)), count(k))).join("")}</div><p class="note">Number = kitne serial numbers repeat hue hain. Button dabakar sirf us type ko dekhein.</p>`;
+    types.forEach((k) => (html = html.split(`<span class="badge">${k}</span>`).join(`<span class="badge">${A(cxTyName(k, Object.keys(E)))}</span>`)));
+    CXDQ.last.forEach((g) => (g.cat = cxTyName(g.cat, Object.keys(E))));
+    return html.replace("</h2>", () => "</h2>" + cxWrongBox() + bar);
+  };
+}
+
+/* analyze by column over all locations: columns of every section of that type */
+function cxOvCol(c) {
+  return c.mods.map((t) => {
+    let key = "ov_" + cxTy(t), r = c.rows[t], seen = new Map();
+    c.group[t].forEach((m) => za(m).forEach((o) => { (o[2] === "sel" || o[2] === "multi") && !seen.has(o[0]) && seen.set(o[0], o[1]); }));
+    seen.set("__by", "Added By");
+    seen.has(Rn[key]) || (Rn[key] = seen.keys().next().value);
+    let g = Pi(r, (o) => d1(c.modOf.get(o), o, Rn[key]));
+    return `<div class="sec"><h2>${E[t].ic} ${A(cxKind(t))} \u2014 Analyze by column</h2><div class="row"><label style="margin:0">Group by</label><select data-cxdim="${A(key)}">${[...seen].map(([v, l]) => `<option value="${A(v)}" ${Rn[key] === v ? "selected" : ""}>${A(l)}</option>`).join("")}</select></div>
+    <div class="tw"><table><thead><tr><th>Value</th><th>Entries</th><th>Share</th><th>Resolved</th><th>Failed</th><th>Failure %</th></tr></thead><tbody>${g.slice(0, Re("dim_" + key)).map((o) => `<tr><td>${A(o.k)}</td><td>${o.n}</td><td>${K(o.n, r.length)}%</td><td>${o.o}</td><td>${o.f}</td><td><span class="pf ${lu((o.f / o.n) * 100)}">${K(o.f, o.n)}%</span></td></tr>`).join("") || '<tr><td colspan="6">No data</td></tr>'}</tbody></table></div>${Ca("dim_" + key, g.length)}</div>`;
+  }).join("");
+}
+
+cxOverall = function () {
+  let ls = Ma(),
+    mods = ls.flatMap((g) => g.mods).filter((g) => Ot(g, "v")),
+    loading = mods.some((g) => !U[g].cx && !U[g].err),
+    app = CXV.app.all,
+    types = cxTyList(mods),
+    on = types.filter((k) => !CXOT[k] && (!X.cat || X.cat === (k.startsWith("o_") ? "other" : k))),
+    n = loading ? [] : od().filter((x) => on.includes(cxTy(x.k))),
+    s = ls.filter((g) => !X.loc || X.loc === g.id),
+    all = Me(n),
+    of = (k) => n.filter((x) => cxTy(x.k) === k),
+    pct = (q) => K(q.o, q.n),
+    eff = (q) => (q.n ? `<span class="pf ${M1((q.o / q.n) * 100)}">${pct(q)}%</span>` : "\u2014"),
+    name = (k) => cxTyName(k, mods),
+    color = (k) => cxMc(mods.find((t) => cxTy(t) === k)),
+    body = "";
+  /* one representative section per type, so the location-page charts can be reused */
+  let c = { mods: [], rows: {}, group: {}, modOf: new Map(), L: { menu: "All locations" } };
+  on.forEach((k) => {
+    let ms = mods.filter((t) => cxTy(t) === k && (!X.loc || E[t].loc === X.loc));
+    if (!ms.length) return;
+    let has = (t, key) => E[t].fields.some((f) => f[0] === key),
+      rep = ms.find((t) => has(t, "closeDate")) || ms.find((t) => !E[t].sec) || ms[0];
+    c.mods.push(rep);
+    c.group[rep] = ms;
+    c.rows[rep] = of(k).map((x) => (c.modOf.set(x.p, x.k), x.p));
+  });
+  let cards = (title, q) => `<h3 class="sh">${title}</h3><div class="cards">${M("Total Entries", q.n)}${M("Resolved", q.o, "g2")}${M("Faulty", q.f, "r2")}${M("Pending / Hold", q.p, "o2")}${M("Efficiency", pct(q) + "%", "g2")}${M("Failure Rate", K(q.f, q.n) + "%", "r2")}</div>`,
+    cells = (q) => `<td>${q.n}</td><td style="color:#16a34a;font-weight:700">${q.o}</td><td style="color:#dc2626;font-weight:700">${q.f}</td><td>${eff(q)}</td>`;
+  let sec = {
+    kpi: () => cards("\u{1F4CA} Combined \u2014 all selected types, all locations", all) + on.map((k) => cards(bd[k] || A(name(k)), Me(of(k)))).join(""),
+    eff: () => {
+      let by = s.map((l) => ({ l, q: on.map((k) => Me(of(k).filter((x) => x.loc === l.id))) }));
+      return `<div class="g2c"><div class="sec"><h2>\u{1F3AF} Efficiency summary</h2>${on.map((k) => `<div class="brow"><span>${A(name(k))}</span><div class="bar"><i style="width:${pct(Me(of(k)))}%;background:${color(k)}"></i></div><b>${pct(Me(of(k)))}%</b></div>`).join("")}<div class="brow"><span><b>Combined</b></span><div class="bar"><i style="width:${pct(all)}%;background:#1e4e79"></i></div><b>${pct(all)}%</b></div><p class="note">Efficiency = Resolved \u00f7 Total entries.</p></div>
+      <div class="sec"><h2>\u{1F4CD} Efficiency by location</h2>${n.length ? cxChart("ovEff", { type: "bar", int: !1, max: 100, fmt: (v) => Math.round(v * 10) / 10 + "%", title: "Efficiency by location", labels: by.map((g) => g.l.menu), series: on.map((k, i) => ({ name: name(k), data: by.map((g) => +pct(g.q[i])), color: color(k) })) }, 270) + cxLegend(on.map((k) => ({ c: color(k), t: name(k) }))) : cxEmpty()}</div></div>`;
+    },
+    loc: () => `<div class="sec"><h2>\u{1F4CD} Location-wise efficiency</h2><div class="tw"><table><thead><tr><th rowspan="2">Location</th>${on.map((k) => `<th colspan="4" class="grp">${A(name(k))}</th>`).join("")}<th colspan="4" class="grp">Combined</th></tr><tr>${"<th>Entries</th><th>Resolved</th><th>Faulty</th><th>Efficiency</th>".repeat(on.length + 1)}</tr></thead><tbody>${s.map((l) => `<tr><td><b>${l.ic} ${A(l.menu)}</b></td>${on.map((k) => cells(Me(of(k).filter((x) => x.loc === l.id)))).join("")}${cells(Me(n.filter((x) => x.loc === l.id)))}</tr>`).join("")}</tbody><tfoot><tr><td>ALL LOCATIONS</td>${on.map((k) => cells(Me(of(k)))).join("")}${cells(all)}</tr></tfoot></table></div></div>`,
+    mix: () => cxSecStatus(c),
+    trend: () => cxSecTrend(c),
+    daily: () => cxSecDaily(c),
+    ser: () => on.map((k) => $v(k, n.map((x) => ({ ...x, cat: cxTy(x.k) })), s)).join(""),
+    iss: () => on.map((k) => cxIssueBlock("ov_" + k, (bd[k] || A(name(k))) + " \u2014 Top reported issues (all locations)", of(k).map((x) => x.p))).join(""),
+    users: () => cxSecUsers(c),
+    col: () => cxOvCol(c),
+    parts: () => { let r = n.filter((x) => ld(x.k)).map((x) => x.p); return r.length ? h1(r) : ""; },
+    pdi: () => cxSecPdi(c),
+    tat: () => cxSecTat(c),
+    log: () => cxSecLog(),
+    dup: () => cxSecDup(n),
+  };
+  let avail = (k) =>
+    k === "dup" ? cxCan("dup")
+    : ["daily", "users", "col", "parts", "pdi", "tat", "log"].includes(k)
+      ? cxCan("ds_" + k) && (k !== "log" || md()) && (k !== "parts" || mods.some(ld)) && (k !== "pdi" || mods.some(Iv)) && (k !== "tat" || mods.some((t) => E[t].fields.some((f) => f[0] === "closeDate")))
+      : !0;
+  if (loading) body = cxLoadingBox() + T1();
+  else if (!on.length) body = '<div class="sec cxempty">Data me kam se kam ek type tick karein.</div>';
+  else {
+    for (let o of CXOV) if (app[o[0]] && avail(o[0])) body += sec[o[0]]();
+    if (!body) body = '<div class="sec cxempty">Nothing selected yet. Tick the sections you want in the box below and press <b>Show selected</b>.</div>';
+  }
+  let scope = `<div class="cxscope"><b>Data:</b> ${types.map((k) => `<label class="cxopt sm ${CXOT[k] ? "" : "on"}"><input type="checkbox" data-cxot="${A(k)}" ${CXOT[k] ? "" : "checked"}><span>${A(name(k))}</span></label>`).join("")}</div>`,
+    desc = [X.loc ? "Location: " + (Wv(X.loc) || X.loc) : "", "Data: " + on.map(name).join(", "), X.from || X.to ? "Period: " + (X.from || "start") + " \u2192 " + (X.to || "today") : ""].filter(Boolean).join(" \u00b7 ");
+  return `${cxPrintHead("Overall Analytics \u2014 All Locations", A(desc))}
+  <div class="row cxtool"><span style="flex:1;min-width:220px"><b style="font-size:16px;color:var(--acc)">Overall Analytics</b><br><small style="color:var(--mut)">${A(types.map(name).join(", "))} \u00b7 ${cxStamp()} \u00b7 ${loading ? "loading\u2026" : n.length.toLocaleString() + " entries after filters"}</small></span>
+  <button class="gry" data-a="ref">\u21bb Refresh</button>${cxCan("dpr") ? '<button class="grn" data-a="ovex">Export CSV</button><button class="gry" data-a="opr">\u{1F5A8} Print</button>' : ""}</div>
+  <div class="sec cxtool"><h2>Filters</h2>${$1(ls)}<p class="note">All numbers follow these filters. Efficiency = Resolved \u00f7 Total entries.</p></div>
+  <div id="cxres">${body}</div>${cxPicker("all", CXOV, avail, scope)}`;
+};
+
+/* series "Details": every row, with tick + transfer (admin) */
+function cxSeries(val) {
+  let p = val.indexOf("|"), ty = val.slice(0, p), pre = val.slice(p + 1), m = N("#modal"), adm = vt(), lim = 100,
+    rows = od().filter((x) => cxTy(x.k) === ty && x.pf === pre).sort((a, b) => (eu(a.p) < eu(b.p) ? 1 : -1)),
+    q = Me(rows), locs = Ma().filter((l) => !X.loc || X.loc === l.id);
+  CXPS.clear();
+  let draw = () => {
+    m.innerHTML = `<div class="box" style="width:960px;max-width:96vw"><h2 style="color:var(--acc)">${bd[ty]} \u00b7 ${A(pre)}</h2><p class="note">Serial numbers starting with <b>${A(pre)}</b> \u00b7 current filters applied</p>
+    <div class="cards">${M("Total", q.n)}${M("Resolved", q.o, "g2")}${M("Faulty", q.f, "r2")}${M("Pending / Hold", q.p, "o2")}${M("Fault %", K(q.f, q.n) + "%", "r2")}</div>
+    <div class="tw"><table><thead><tr><th>Location</th><th>Entries</th><th>Faulty</th></tr></thead><tbody>${locs.map((l) => { let r = Me(rows.filter((x) => x.loc === l.id)); return `<tr><td><b>${A(l.menu)}</b></td><td>${r.n}</td><td>${r.f}</td></tr>`; }).join("")}</tbody></table></div>
+    ${adm ? `<div class="row cxtool" style="margin-top:10px"><button class="gry" id="cxpsall">\u2611 Select all (${rows.length})</button><button class="gry" id="cxpsclr">Clear</button><span style="flex:1"></span><button id="cxpsgo">\u2194 Transfer selected (<b id="cxpsn">${CXPS.size}</b>)</button></div>` : ""}
+    <div class="tw" style="max-height:45vh;overflow:auto;margin-top:8px"><table><thead><tr>${adm ? "<th></th>" : ""}<th>#</th><th>Date</th><th>Serial</th><th>Location \u203a Section</th><th>Result</th><th>Reported issue</th><th>Added by</th></tr></thead><tbody>${rows.slice(0, lim).map((x, i) => { let k = x.k + "|" + x.p.id; return `<tr>${adm ? `<td><input type="checkbox" data-cxps="${A(k)}" ${CXPS.has(k) ? "checked" : ""}></td>` : ""}<td>${i + 1}</td><td>${A(eu(x.p))}</td><td><b>${A(x.sr || "(no serial)")}</b></td><td>${A(gt(x.k))}</td><td>${cxStLbl(x.p)}</td><td class="w">${A(x.p.reportedIssue || "\u2014")}</td><td>${A(x.p.createdByName || "\u2014")}</td></tr>`; }).join("")}</tbody></table></div>
+    <div class="row" style="margin-top:12px">${rows.length > lim ? '<button class="gry" id="cxpsmore">Load More (+100)</button>' : ""}<button class="gry" id="pkc">Close</button></div></div>`;
+    let size = () => adm && (N("#cxpsn").textContent = CXPS.size);
+    m.oninput = null;
+    m.onchange = (e) => { let k = e.target.dataset.cxps; if (k) { e.target.checked ? CXPS.add(k) : CXPS.delete(k); size(); } };
+    N("#pkc").onclick = () => m.classList.add("hide");
+    N("#cxpsmore") && (N("#cxpsmore").onclick = () => { lim += 100; draw(); });
+    if (adm) {
+      N("#cxpsall").onclick = () => { rows.forEach((x) => CXPS.add(x.k + "|" + x.p.id)); draw(); };
+      N("#cxpsclr").onclick = () => { CXPS.clear(); draw(); };
+      N("#cxpsgo").onclick = () => cxXferOpen(CXPS);
+    }
+  };
+  draw();
+  m.classList.remove("hide");
+}
+
+var m0k = !1;
+/* transfer window: ticked rows of several locations at once, a destination for each location */
+cxXferOpen = function (keys) {
+  if (!vt()) return;
+  let items = [...keys].map(cxKeyParse).filter((x) => E[x.t] && x.idv);
+  if (!items.length) return R("Tick at least one entry first.");
+  if (keys === CXDS.sel) {
+    let kept = [];
+    CXDQ.last.forEach((g) => {
+      let rest = g.items.filter((i) => !keys.has(cxDk(i)));
+      rest.length === 1 && kept.push({ t: rest[0].k, idv: rest[0].p.id });
+    });
+    if (kept.length && !m0k) {
+      ie(kept.length + " serial ki 1-1 entry (\"kept\" wali) ticked nahi hai. Use bhi transfer karein?", { ok: "Haan, sab transfer" }).then((ok) => {
+        ok && kept.forEach((x) => keys.add(x.t + "|" + x.idv));
+        cxDupSync();
+        m0k = !0;
+        cxXferOpen(keys);
+        m0k = !1;
+      });
+      return;
+    }
+  }
+  let groups = W.map((L) => ({ L, items: items.filter((x) => E[x.t].loc === L.id) })).filter((g) => g.items.length), m = N("#modal");
+  m.innerHTML = `<div class="box" style="width:600px"><h2 style="color:var(--acc);margin-bottom:8px">\u2194 Transfer ${items.length} entries</h2>
+  <p class="note">Har location ki entries usi location ke section me jaati hain.</p>
+  ${groups.map((g, i) => { let src = [...new Set(g.items.map((x) => x.t))]; return `<label><b>${A(g.L.menu)}</b> \u2014 ${g.items.length} entries from ${src.map((t) => A(E[t].title)).join(", ")}. Move to:</label><select data-xfdest="${i}"><option value="">\u2014 Do not move \u2014</option>${g.L.mods.filter((t) => E[t] && !(src.length === 1 && src[0] === t)).map((t) => `<option value="${A(t)}">${E[t].ic} ${A(E[t].title)}</option>`).join("")}</select>`; }).join("")}
+  <p class="note">Serial, date, user aur added-on time wahi rehte hain. Har original ki safety copy deleted-entries archive me jaati hai.</p>
+  <div class="row"><button id="xf_go">Transfer now</button><button class="gry" id="pc">Cancel</button></div></div>`;
+  m.onchange = null; m.oninput = null;
+  m.classList.remove("hide");
+  N("#pc").onclick = () => m.classList.add("hide");
+  N("#xf_go").onclick = async () => {
+    let plan = groups.map((g, i) => ({ items: g.items, to: m.querySelector('[data-xfdest="' + i + '"]').value })).filter((x) => x.to);
+    if (!plan.length) return R("Kam se kam ek destination section chunein.");
+    m.classList.add("hide");
+    for (let p of plan) {
+      await cxXferRun(p.items, p.to);
+      /* untick only what really left its section */
+      p.items.forEach(({ t, idv }) => {
+        if (t !== p.to && !U[t].rows.some((r) => r.id === idv)) [CXXS, CXDS.sel, CXPS].forEach((set) => set.delete(t + "|" + idv));
+      });
+    }
+    z();
+  };
+};
+
+{
+  let _ch = cxChange;
+  cxChange = function (e) {
+    if (e.dataset.cxot !== void 0) { CXOT[e.dataset.cxot] = !e.checked; z(); return !0; }
+    return _ch(e);
+  };
+  let _i = cxInit2;
+  cxInit2 = function () {
+    _i();
+    Object.assign(ge, { cxwrong: cxWrongOpen, cxdtype: (k) => { CXDTYPE = k || ""; z(); }, pd: cxSeries });
+  };
 }
 
 </script>
