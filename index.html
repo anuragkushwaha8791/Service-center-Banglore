@@ -182,7 +182,8 @@ th.grp{text-align:center;border-bottom:1px solid #cbd7e5;color:var(--acc)}
 [data-theme=dark] #toast{background:#1d2c47}
 [data-theme=dark] .sec h2{border-bottom-color:var(--line)}
 [data-theme=dark] .tmb{background:#1d2c47;color:#fff;border:1px solid var(--line)}
-#splash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,#2f6fb0,#0f2a4a);color:#fff;z-index:200;animation:fadein .3s both}
+#splash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,#2f6fb0,#0f2a4a);color:#fff;z-index:200;transition:opacity .3s ease}
+#splash.sp-out{opacity:0;pointer-events:none}
 .sp-in{text-align:center;padding:24px;max-width:440px}
 .sp-ring{position:relative;width:96px;height:96px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center}
 .sp-ring i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#f59e0b;animation:spin 1.1s linear infinite}
@@ -459,10 +460,61 @@ canvas[data-cx^="rp|"]{cursor:pointer}
  #cxprint img{max-width:100%}
 }
 
-html::after{content:"Version 23-Dec FINAL";position:fixed;right:8px;bottom:6px;z-index:999;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:4px 8px;border-radius:6px;pointer-events:none}
+html::after{content:"Version 29-Dec FINAL";position:fixed;right:8px;bottom:6px;z-index:999;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:4px 8px;border-radius:6px;pointer-events:none}
 @media print{html::after{display:none}}
+
+/* ===== v4: readable light mode (tabs, chips, segmented buttons were dark text on dark blue) ===== */
+html .tabs button:not(.on),html .chip button,html .hb2{background:#fff!important;color:#17426b!important;border:1px solid #c5d3e3!important}
+html .seg button:not(.on){background:transparent!important;color:#17426b!important;box-shadow:none!important}
+html .seg button.on{background:#fff!important;color:#0f2742!important;box-shadow:0 2px 8px rgba(15,42,74,.18)!important}
+html .tabs button.on{background:linear-gradient(135deg,#17426b,#2563a8)!important;color:#fff!important;border-color:#17426b!important}
+html .tabs button:not(.on):hover,html .chip button:hover{background:#e8f0fa!important}
+html .chip button.x{color:#b91c1c!important}
+html .chip{border:1px solid #d5dfeb;flex-wrap:wrap;max-width:100%}
+html[data-theme=dark] .tabs button:not(.on),html[data-theme=dark] .chip button,html[data-theme=dark] .hb2{background:#1d2c47!important;color:#e5ecf6!important;border-color:#33486a!important}
+html[data-theme=dark] .seg button:not(.on){color:#e5ecf6!important}
+html[data-theme=dark] .seg button.on{background:#2563a8!important;color:#fff!important}
+html[data-theme=dark] .chip{border-color:#2b3d58}
+html[data-theme=dark] .chip button.x{color:#fca5a5!important}
+.chip.off{opacity:.62;border-style:dashed}
+/* column manager */
+.cm-list{display:flex;flex-direction:column;gap:6px}
+.cm-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:11px;padding:7px 10px;background:var(--card);transition:transform .18s,border-color .18s,box-shadow .18s;animation:secin .3s both}
+.cm-row:hover{border-color:var(--acc2);transform:translateX(3px);box-shadow:var(--shadow)}
+.cm-row.off{opacity:.6;border-style:dashed}
+.cm-ord{display:flex;gap:3px}.cm-ord button{padding:3px 8px;font-size:11px}
+.cm-n{flex:1;min-width:150px}.cm-n b{display:block}.cm-n small{color:var(--mut);font-size:11.5px}
+.cm-act{display:flex;gap:6px;flex-wrap:wrap}.cm-act button{padding:6px 10px;font-size:12px}
+.cm-oth{padding:4px 10px;font-size:12px;margin-bottom:6px}
+/* achievements */
+.ring{--p:0;width:104px;height:104px;border-radius:50%;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(closest-side,var(--card) 78%,transparent 80% 100%),conic-gradient(#16a34a calc(var(--p)*1%),var(--line) 0);animation:ringin 1.1s cubic-bezier(.2,.8,.2,1)}
+.ring b{font-size:24px}.ring small{font-size:10px;opacity:.75}
+@property --p{syntax:"<number>";inherits:false;initial-value:0}
+@keyframes ringin{from{--p:0}}
+.ach-lvb{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.ach-big{font-size:28px;font-weight:800;color:var(--acc)}.ach-big small{font-size:13px;color:var(--mut)}
+.ach-bdg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.bdg{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--line);border-radius:99px;padding:5px 12px;font-size:12px;color:var(--mut)}
+.bdg i{font-style:normal;font-size:16px}
+.bdg.on{border:1px solid #f59e0b;color:var(--ink);font-weight:700;background:linear-gradient(110deg,rgba(245,158,11,.12) 40%,rgba(245,158,11,.38) 50%,rgba(245,158,11,.12) 60%);background-size:260% 100%;animation:shine 3.2s linear infinite}
+@keyframes shine{from{background-position:130% 0}to{background-position:-130% 0}}
+.champ{display:grid;grid-template-columns:28px minmax(80px,1fr) 2fr;gap:4px 10px;align-items:center;margin-bottom:10px}.champ small{grid-column:3;color:var(--mut)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:500;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate3d(30px,108vh,0) rotate(760deg)}}
+/* motion */
+.rpl{position:absolute;border-radius:50%;background:currentColor;opacity:.25;pointer-events:none;transform:scale(0);animation:rpl .6s ease-out forwards}
+@keyframes rpl{to{transform:scale(1);opacity:0}}
+/* page entrance: content only slides in softly, it never starts from invisible (no blink while changing pages) */
+@keyframes vin{from{transform:translateY(6px)}to{transform:none}}
+@keyframes secin{from{opacity:.75;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cin{from{opacity:.75;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes rin{from{opacity:.75;transform:translateX(-4px)}to{opacity:1;transform:none}}
+.main{align-self:stretch;background-image:radial-gradient(900px 500px at 100% 0,rgba(37,99,168,.08),transparent 60%),radial-gradient(700px 500px at 0 100%,rgba(14,116,144,.08),transparent 60%)}
+body,.top,.sec,.c,.side{transition:background-color .35s,color .35s,border-color .35s}
+@media(max-width:800px){.cm-act{width:100%}}
+@media print{.confetti,.rpl,.cm-list{display:none!important}}
 </style></head><body>
-<div id="root"></div>
+<div id="root"><div id="splash" role="status"><div class="sp-in"><div class="sp-ring"><i></i><i></i><b>SC</b></div><h2>Service Center</h2><p class="sp-msg">Loading application…</p><div class="sp-bar"><i></i></div></div></div></div>
 <noscript><p style="padding:24px;font-family:sans-serif">Please enable JavaScript to use this application.</p></noscript>
 <script type="module">var O0=Object.create;var wd=Object.defineProperty;var D0=Object.getOwnPropertyDescriptor;var z0=Object.getOwnPropertyNames;var C0=Object.getPrototypeOf,M0=Object.prototype.hasOwnProperty;var Td=(t,e,a)=>()=>{if(a)throw a[0];try{return t&&(e=t(t=0)),e}catch(l){throw a=[l],l}};var Ye=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exports}catch(a){throw e=0,a}};var N0=(t,e,a,l)=>{if(e&&typeof e=="object"||typeof e=="function")for(let n of z0(e))!M0.call(t,n)&&n!==a&&wd(t,n,{get:()=>e[n],enumerable:!(l=D0(e,n))||l.enumerable});return t};var hl=(t,e,a)=>(a=t!=null?O0(C0(t)):{},N0(e||!t||!t.__esModule?wd(a,"default",{value:t,enumerable:!0}):a,t));var Bd=Ye(B=>{"use strict";var os=Symbol.for("react.transitional.element"),$0=Symbol.for("react.portal"),R0=Symbol.for("react.fragment"),U0=Symbol.for("react.strict_mode"),B0=Symbol.for("react.profiler"),L0=Symbol.for("react.consumer"),q0=Symbol.for("react.context"),H0=Symbol.for("react.forward_ref"),x0=Symbol.for("react.suspense"),j0=Symbol.for("react.memo"),Cd=Symbol.for("react.lazy"),Y0=Symbol.for("react.activity"),_d=Symbol.iterator;function Q0(t){return t===null||typeof t!="object"?null:(t=_d&&t[_d]||t["@@iterator"],typeof t=="function"?t:null)}var Md={isMounted:function(){return!1},enqueueForceUpdate:function(){},enqueueReplaceState:function(){},enqueueSetState:function(){}},Nd=Object.assign,$d={};function Yl(t,e,a){this.props=t,this.context=e,this.refs=$d,this.updater=a||Md}Yl.prototype.isReactComponent={};Yl.prototype.setState=function(t,e){if(typeof t!="object"&&typeof t!="function"&&t!=null)throw Error("takes an object of state variables to update or a function which returns an object of state variables.");this.updater.enqueueSetState(this,t,e,"setState")};Yl.prototype.forceUpdate=function(t){this.updater.enqueueForceUpdate(this,t,"forceUpdate")};function Rd(){}Rd.prototype=Yl.prototype;function fs(t,e,a){this.props=t,this.context=e,this.refs=$d,this.updater=a||Md}var ds=fs.prototype=new Rd;ds.constructor=fs;Nd(ds,Yl.prototype);ds.isPureReactComponent=!0;var Od=Array.isArray;function ss(){}var ft={H:null,A:null,T:null,S:null},Ud=Object.prototype.hasOwnProperty;function rs(t,e,a){var l=a.ref;return{$$typeof:os,type:t,key:e,ref:l!==void 0?l:null,props:a}}function G0(t,e){return rs(t.type,e,t.props)}function hs(t){return typeof t=="object"&&t!==null&&t.$$typeof===os}function X0(t){var e={"=":"=0",":":"=2"};return"$"+t.replace(/[=:]/g,function(a){return e[a]})}var Dd=/\/+/g;function cs(t,e){return typeof t=="object"&&t!==null&&t.key!=null?X0(""+t.key):e.toString(36)}function V0(t){switch(t.status){case"fulfilled":return t.value;case"rejected":throw t.reason;default:switch(typeof t.status=="string"?t.then(ss,ss):(t.status="pending",t.then(function(e){t.status==="pending"&&(t.status="fulfilled",t.value=e)},function(e){t.status==="pending"&&(t.status="rejected",t.reason=e)})),t.status){case"fulfilled":return t.value;case"rejected":throw t.reason}}throw t}function jl(t,e,a,l,n){var i=typeof t;(i==="undefined"||i==="boolean")&&(t=null);var u=!1;if(t===null)u=!0;else switch(i){case"bigint":case"string":case"number":u=!0;break;case"object":switch(t.$$typeof){case os:case $0:u=!0;break;case Cd:return u=t._init,jl(u(t._payload),e,a,l,n)}}if(u)return n=n(t),u=l===""?"."+cs(t,0):l,Od(n)?(a="",u!=null&&(a=u.replace(Dd,"$&/")+"/"),jl(n,e,a,"",function(f){return f})):n!=null&&(hs(n)&&(n=G0(n,a+(n.key==null||t&&t.key===n.key?"":(""+n.key).replace(Dd,"$&/")+"/")+u)),e.push(n)),1;u=0;var c=l===""?".":l+":";if(Od(t))for(var s=0;s<t.length;s++)l=t[s],i=c+cs(l,s),u+=jl(l,e,a,i,n);else if(s=Q0(t),typeof s=="function")for(t=s.call(t),s=0;!(l=t.next()).done;)l=l.value,i=c+cs(l,s++),u+=jl(l,e,a,i,n);else if(i==="object"){if(typeof t.then=="function")return jl(V0(t),e,a,l,n);throw e=String(t),Error("Objects are not valid as a React child (found: "+(e==="[object Object]"?"object with keys {"+Object.keys(t).join(", ")+"}":e)+"). If you meant to render a collection of children, use an array instead.")}return u}function ou(t,e,a){if(t==null)return t;var l=[],n=0;return jl(t,l,"","",function(i){return e.call(a,i,n++)}),l}function Z0(t){if(t._status===-1){var e=t._result;e=e(),e.then(function(a){(t._status===0||t._status===-1)&&(t._status=1,t._result=a)},function(a){(t._status===0||t._status===-1)&&(t._status=2,t._result=a)}),t._status===-1&&(t._status=0,t._result=e)}if(t._status===1)return t._result.default;throw t._result}var zd=typeof reportError=="function"?reportError:function(t){if(typeof window=="object"&&typeof window.ErrorEvent=="function"){var e=new window.ErrorEvent("error",{bubbles:!0,cancelable:!0,message:typeof t=="object"&&t!==null&&typeof t.message=="string"?String(t.message):String(t),error:t});if(!window.dispatchEvent(e))return}else if(typeof process=="object"&&typeof process.emit=="function"){process.emit("uncaughtException",t);return}console.error(t)},K0={map:ou,forEach:function(t,e,a){ou(t,function(){e.apply(this,arguments)},a)},count:function(t){var e=0;return ou(t,function(){e++}),e},toArray:function(t){return ou(t,function(e){return e})||[]},only:function(t){if(!hs(t))throw Error("React.Children.only expected to receive a single React element child.");return t}};B.Activity=Y0;B.Children=K0;B.Component=Yl;B.Fragment=R0;B.Profiler=B0;B.PureComponent=fs;B.StrictMode=U0;B.Suspense=x0;B.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE=ft;B.__COMPILER_RUNTIME={__proto__:null,c:function(t){return ft.H.useMemoCache(t)}};B.cache=function(t){return function(){return t.apply(null,arguments)}};B.cacheSignal=function(){return null};B.cloneElement=function(t,e,a){if(t==null)throw Error("The argument must be a React element, but you passed "+t+".");var l=Nd({},t.props),n=t.key;if(e!=null)for(i in e.key!==void 0&&(n=""+e.key),e)!Ud.call(e,i)||i==="key"||i==="__self"||i==="__source"||i==="ref"&&e.ref===void 0||(l[i]=e[i]);var i=arguments.length-2;if(i===1)l.children=a;else if(1<i){for(var u=Array(i),c=0;c<i;c++)u[c]=arguments[c+2];l.children=u}return rs(t.type,n,l)};B.createContext=function(t){return t={$$typeof:q0,_currentValue:t,_currentValue2:t,_threadCount:0,Provider:null,Consumer:null},t.Provider=t,t.Consumer={$$typeof:L0,_context:t},t};B.createElement=function(t,e,a){var l,n={},i=null;if(e!=null)for(l in e.key!==void 0&&(i=""+e.key),e)Ud.call(e,l)&&l!=="key"&&l!=="__self"&&l!=="__source"&&(n[l]=e[l]);var u=arguments.length-2;if(u===1)n.children=a;else if(1<u){for(var c=Array(u),s=0;s<u;s++)c[s]=arguments[s+2];n.children=c}if(t&&t.defaultProps)for(l in u=t.defaultProps,u)n[l]===void 0&&(n[l]=u[l]);return rs(t,i,n)};B.createRef=function(){return{current:null}};B.forwardRef=function(t){return{$$typeof:H0,render:t}};B.isValidElement=hs;B.lazy=function(t){return{$$typeof:Cd,_payload:{_status:-1,_result:t},_init:Z0}};B.memo=function(t,e){return{$$typeof:j0,type:t,compare:e===void 0?null:e}};B.startTransition=function(t){var e=ft.T,a={};ft.T=a;try{var l=t(),n=ft.S;n!==null&&n(a,l),typeof l=="object"&&l!==null&&typeof l.then=="function"&&l.then(ss,zd)}catch(i){zd(i)}finally{e!==null&&a.types!==null&&(e.types=a.types),ft.T=e}};B.unstable_useCacheRefresh=function(){return ft.H.useCacheRefresh()};B.use=function(t){return ft.H.use(t)};B.useActionState=function(t,e,a){return ft.H.useActionState(t,e,a)};B.useCallback=function(t,e){return ft.H.useCallback(t,e)};B.useContext=function(t){return ft.H.useContext(t)};B.useDebugValue=function(){};B.useDeferredValue=function(t,e){return ft.H.useDeferredValue(t,e)};B.useEffect=function(t,e){return ft.H.useEffect(t,e)};B.useEffectEvent=function(t){return ft.H.useEffectEvent(t)};B.useId=function(){return ft.H.useId()};B.useImperativeHandle=function(t,e,a){return ft.H.useImperativeHandle(t,e,a)};B.useInsertionEffect=function(t,e){return ft.H.useInsertionEffect(t,e)};B.useLayoutEffect=function(t,e){return ft.H.useLayoutEffect(t,e)};B.useMemo=function(t,e){return ft.H.useMemo(t,e)};B.useOptimistic=function(t,e){return ft.H.useOptimistic(t,e)};B.useReducer=function(t,e,a){return ft.H.useReducer(t,e,a)};B.useRef=function(t){return ft.H.useRef(t)};B.useState=function(t){return ft.H.useState(t)};B.useSyncExternalStore=function(t,e,a){return ft.H.useSyncExternalStore(t,e,a)};B.useTransition=function(){return ft.H.useTransition()};B.version="19.2.8"});var Zn=Ye((tS,Ld)=>{"use strict";Ld.exports=Bd()});var Zd=Ye(mt=>{"use strict";function ps(t,e){var a=t.length;t.push(e);t:for(;0<a;){var l=a-1>>>1,n=t[l];if(0<fu(n,e))t[l]=e,t[a]=n,a=l;else break t}}function Qe(t){return t.length===0?null:t[0]}function ru(t){if(t.length===0)return null;var e=t[0],a=t.pop();if(a!==e){t[0]=a;t:for(var l=0,n=t.length,i=n>>>1;l<i;){var u=2*(l+1)-1,c=t[u],s=u+1,f=t[s];if(0>fu(c,a))s<n&&0>fu(f,c)?(t[l]=f,t[s]=a,l=s):(t[l]=c,t[u]=a,l=u);else if(s<n&&0>fu(f,a))t[l]=f,t[s]=a,l=s;else break t}}return e}function fu(t,e){var a=t.sortIndex-e.sortIndex;return a!==0?a:t.id-e.id}mt.unstable_now=void 0;typeof performance=="object"&&typeof performance.now=="function"?(qd=performance,mt.unstable_now=function(){return qd.now()}):(ms=Date,Hd=ms.now(),mt.unstable_now=function(){return ms.now()-Hd});var qd,ms,Hd,la=[],Ra=[],J0=1,be=null,Zt=3,gs=!1,Kn=!1,Jn=!1,bs=!1,Yd=typeof setTimeout=="function"?setTimeout:null,Qd=typeof clearTimeout=="function"?clearTimeout:null,xd=typeof setImmediate<"u"?setImmediate:null;function du(t){for(var e=Qe(Ra);e!==null;){if(e.callback===null)ru(Ra);else if(e.startTime<=t)ru(Ra),e.sortIndex=e.expirationTime,ps(la,e);else break;e=Qe(Ra)}}function Ss(t){if(Jn=!1,du(t),!Kn)if(Qe(la)!==null)Kn=!0,Gl||(Gl=!0,Ql());else{var e=Qe(Ra);e!==null&&As(Ss,e.startTime-t)}}var Gl=!1,kn=-1,Gd=5,Xd=-1;function Vd(){return bs?!0:!(mt.unstable_now()-Xd<Gd)}function ys(){if(bs=!1,Gl){var t=mt.unstable_now();Xd=t;var e=!0;try{t:{Kn=!1,Jn&&(Jn=!1,Qd(kn),kn=-1),gs=!0;var a=Zt;try{e:{for(du(t),be=Qe(la);be!==null&&!(be.expirationTime>t&&Vd());){var l=be.callback;if(typeof l=="function"){be.callback=null,Zt=be.priorityLevel;var n=l(be.expirationTime<=t);if(t=mt.unstable_now(),typeof n=="function"){be.callback=n,du(t),e=!0;break e}be===Qe(la)&&ru(la),du(t)}else ru(la);be=Qe(la)}if(be!==null)e=!0;else{var i=Qe(Ra);i!==null&&As(Ss,i.startTime-t),e=!1}}break t}finally{be=null,Zt=a,gs=!1}e=void 0}}finally{e?Ql():Gl=!1}}}var Ql;typeof xd=="function"?Ql=function(){xd(ys)}:typeof MessageChannel<"u"?(vs=new MessageChannel,jd=vs.port2,vs.port1.onmessage=ys,Ql=function(){jd.postMessage(null)}):Ql=function(){Yd(ys,0)};var vs,jd;function As(t,e){kn=Yd(function(){t(mt.unstable_now())},e)}mt.unstable_IdlePriority=5;mt.unstable_ImmediatePriority=1;mt.unstable_LowPriority=4;mt.unstable_NormalPriority=3;mt.unstable_Profiling=null;mt.unstable_UserBlockingPriority=2;mt.unstable_cancelCallback=function(t){t.callback=null};mt.unstable_forceFrameRate=function(t){0>t||125<t?console.error("forceFrameRate takes a positive int between 0 and 125, forcing frame rates higher than 125 fps is not supported"):Gd=0<t?Math.floor(1e3/t):5};mt.unstable_getCurrentPriorityLevel=function(){return Zt};mt.unstable_next=function(t){switch(Zt){case 1:case 2:case 3:var e=3;break;default:e=Zt}var a=Zt;Zt=e;try{return t()}finally{Zt=a}};mt.unstable_requestPaint=function(){bs=!0};mt.unstable_runWithPriority=function(t,e){switch(t){case 1:case 2:case 3:case 4:case 5:break;default:t=3}var a=Zt;Zt=t;try{return e()}finally{Zt=a}};mt.unstable_scheduleCallback=function(t,e,a){var l=mt.unstable_now();switch(typeof a=="object"&&a!==null?(a=a.delay,a=typeof a=="number"&&0<a?l+a:l):a=l,t){case 1:var n=-1;break;case 2:n=250;break;case 5:n=1073741823;break;case 4:n=1e4;break;default:n=5e3}return n=a+n,t={id:J0++,callback:e,priorityLevel:t,startTime:a,expirationTime:n,sortIndex:-1},a>l?(t.sortIndex=a,ps(Ra,t),Qe(la)===null&&t===Qe(Ra)&&(Jn?(Qd(kn),kn=-1):Jn=!0,As(Ss,a-l))):(t.sortIndex=n,ps(la,t),Kn||gs||(Kn=!0,Gl||(Gl=!0,Ql()))),t};mt.unstable_shouldYield=Vd;mt.unstable_wrapCallback=function(t){var e=Zt;return function(){var a=Zt;Zt=e;try{return t.apply(this,arguments)}finally{Zt=a}}}});var Jd=Ye((aS,Kd)=>{"use strict";Kd.exports=Zd()});var Fd=Ye(kt=>{"use strict";var k0=Zn();function kd(t){var e="https://react.dev/errors/"+t;if(1<arguments.length){e+="?args[]="+encodeURIComponent(arguments[1]);for(var a=2;a<arguments.length;a++)e+="&args[]="+encodeURIComponent(arguments[a])}return"Minified React error #"+t+"; visit "+e+" for the full message or use the non-minified dev environment for full errors and additional helpful warnings."}function Ua(){}var Jt={d:{f:Ua,r:function(){throw Error(kd(522))},D:Ua,C:Ua,L:Ua,m:Ua,X:Ua,S:Ua,M:Ua},p:0,findDOMNode:null},F0=Symbol.for("react.portal");function W0(t,e,a){var l=3<arguments.length&&arguments[3]!==void 0?arguments[3]:null;return{$$typeof:F0,key:l==null?null:""+l,children:t,containerInfo:e,implementation:a}}var Fn=k0.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;function hu(t,e){if(t==="font")return"";if(typeof e=="string")return e==="use-credentials"?e:""}kt.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE=Jt;kt.createPortal=function(t,e){var a=2<arguments.length&&arguments[2]!==void 0?arguments[2]:null;if(!e||e.nodeType!==1&&e.nodeType!==9&&e.nodeType!==11)throw Error(kd(299));return W0(t,e,null,a)};kt.flushSync=function(t){var e=Fn.T,a=Jt.p;try{if(Fn.T=null,Jt.p=2,t)return t()}finally{Fn.T=e,Jt.p=a,Jt.d.f()}};kt.preconnect=function(t,e){typeof t=="string"&&(e?(e=e.crossOrigin,e=typeof e=="string"?e==="use-credentials"?e:"":void 0):e=null,Jt.d.C(t,e))};kt.prefetchDNS=function(t){typeof t=="string"&&Jt.d.D(t)};kt.preinit=function(t,e){if(typeof t=="string"&&e&&typeof e.as=="string"){var a=e.as,l=hu(a,e.crossOrigin),n=typeof e.integrity=="string"?e.integrity:void 0,i=typeof e.fetchPriority=="string"?e.fetchPriority:void 0;a==="style"?Jt.d.S(t,typeof e.precedence=="string"?e.precedence:void 0,{crossOrigin:l,integrity:n,fetchPriority:i}):a==="script"&&Jt.d.X(t,{crossOrigin:l,integrity:n,fetchPriority:i,nonce:typeof e.nonce=="string"?e.nonce:void 0})}};kt.preinitModule=function(t,e){if(typeof t=="string")if(typeof e=="object"&&e!==null){if(e.as==null||e.as==="script"){var a=hu(e.as,e.crossOrigin);Jt.d.M(t,{crossOrigin:a,integrity:typeof e.integrity=="string"?e.integrity:void 0,nonce:typeof e.nonce=="string"?e.nonce:void 0})}}else e==null&&Jt.d.M(t)};kt.preload=function(t,e){if(typeof t=="string"&&typeof e=="object"&&e!==null&&typeof e.as=="string"){var a=e.as,l=hu(a,e.crossOrigin);Jt.d.L(t,a,{crossOrigin:l,integrity:typeof e.integrity=="string"?e.integrity:void 0,nonce:typeof e.nonce=="string"?e.nonce:void 0,type:typeof e.type=="string"?e.type:void 0,fetchPriority:typeof e.fetchPriority=="string"?e.fetchPriority:void 0,referrerPolicy:typeof e.referrerPolicy=="string"?e.referrerPolicy:void 0,imageSrcSet:typeof e.imageSrcSet=="string"?e.imageSrcSet:void 0,imageSizes:typeof e.imageSizes=="string"?e.imageSizes:void 0,media:typeof e.media=="string"?e.media:void 0})}};kt.preloadModule=function(t,e){if(typeof t=="string")if(e){var a=hu(e.as,e.crossOrigin);Jt.d.m(t,{as:typeof e.as=="string"&&e.as!=="script"?e.as:void 0,crossOrigin:a,integrity:typeof e.integrity=="string"?e.integrity:void 0})}else Jt.d.m(t)};kt.requestFormReset=function(t){Jt.d.r(t)};kt.unstable_batchedUpdates=function(t,e){return t(e)};kt.useFormState=function(t,e,a){return Fn.H.useFormState(t,e,a)};kt.useFormStatus=function(){return Fn.H.useHostTransitionStatus()};kt.version="19.2.8"});var Pd=Ye((nS,Id)=>{"use strict";function Wd(){if(!(typeof __REACT_DEVTOOLS_GLOBAL_HOOK__>"u"||typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE!="function"))try{__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(Wd)}catch(t){console.error(t)}}Wd(),Id.exports=Fd()});var dv=Ye(Hc=>{"use strict";var Bt=Jd(),_h=Zn(),I0=Pd();function b(t){var e="https://react.dev/errors/"+t;if(1<arguments.length){e+="?args[]="+encodeURIComponent(arguments[1]);for(var a=2;a<arguments.length;a++)e+="&args[]="+encodeURIComponent(arguments[a])}return"Minified React error #"+t+"; visit "+e+" for the full message or use the non-minified dev environment for full errors and additional helpful warnings."}function Oh(t){return!(!t||t.nodeType!==1&&t.nodeType!==9&&t.nodeType!==11)}function Li(t){var e=t,a=t;if(t.alternate)for(;e.return;)e=e.return;else{t=e;do e=t,(e.flags&4098)!==0&&(a=e.return),t=e.return;while(t)}return e.tag===3?a:null}function Dh(t){if(t.tag===13){var e=t.memoizedState;if(e===null&&(t=t.alternate,t!==null&&(e=t.memoizedState)),e!==null)return e.dehydrated}return null}function zh(t){if(t.tag===31){var e=t.memoizedState;if(e===null&&(t=t.alternate,t!==null&&(e=t.memoizedState)),e!==null)return e.dehydrated}return null}function tr(t){if(Li(t)!==t)throw Error(b(188))}function P0(t){var e=t.alternate;if(!e){if(e=Li(t),e===null)throw Error(b(188));return e!==t?null:t}for(var a=t,l=e;;){var n=a.return;if(n===null)break;var i=n.alternate;if(i===null){if(l=n.return,l!==null){a=l;continue}break}if(n.child===i.child){for(i=n.child;i;){if(i===a)return tr(n),t;if(i===l)return tr(n),e;i=i.sibling}throw Error(b(188))}if(a.return!==l.return)a=n,l=i;else{for(var u=!1,c=n.child;c;){if(c===a){u=!0,a=n,l=i;break}if(c===l){u=!0,l=n,a=i;break}c=c.sibling}if(!u){for(c=i.child;c;){if(c===a){u=!0,a=i,l=n;break}if(c===l){u=!0,l=i,a=n;break}c=c.sibling}if(!u)throw Error(b(189))}}if(a.alternate!==l)throw Error(b(190))}if(a.tag!==3)throw Error(b(188));return a.stateNode.current===a?t:e}function Ch(t){var e=t.tag;if(e===5||e===26||e===27||e===6)return t;for(t=t.child;t!==null;){if(e=Ch(t),e!==null)return e;t=t.sibling}return null}var ht=Object.assign,tp=Symbol.for("react.element"),mu=Symbol.for("react.transitional.element"),ni=Symbol.for("react.portal"),kl=Symbol.for("react.fragment"),Mh=Symbol.for("react.strict_mode"),eo=Symbol.for("react.profiler"),Nh=Symbol.for("react.consumer"),da=Symbol.for("react.context"),Wo=Symbol.for("react.forward_ref"),ao=Symbol.for("react.suspense"),lo=Symbol.for("react.suspense_list"),Io=Symbol.for("react.memo"),Ba=Symbol.for("react.lazy"),no=Symbol.for("react.activity"),ep=Symbol.for("react.memo_cache_sentinel"),er=Symbol.iterator;function Wn(t){return t===null||typeof t!="object"?null:(t=er&&t[er]||t["@@iterator"],typeof t=="function"?t:null)}var ap=Symbol.for("react.client.reference");function io(t){if(t==null)return null;if(typeof t=="function")return t.$$typeof===ap?null:t.displayName||t.name||null;if(typeof t=="string")return t;switch(t){case kl:return"Fragment";case eo:return"Profiler";case Mh:return"StrictMode";case ao:return"Suspense";case lo:return"SuspenseList";case no:return"Activity"}if(typeof t=="object")switch(t.$$typeof){case ni:return"Portal";case da:return t.displayName||"Context";case Nh:return(t._context.displayName||"Context")+".Consumer";case Wo:var e=t.render;return t=t.displayName,t||(t=e.displayName||e.name||"",t=t!==""?"ForwardRef("+t+")":"ForwardRef"),t;case Io:return e=t.displayName||null,e!==null?e:io(t.type)||"Memo";case Ba:e=t._payload,t=t._init;try{return io(t(e))}catch{}}return null}var ii=Array.isArray,$=_h.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,et=I0.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,bl={pending:!1,data:null,method:null,action:null},uo=[],Fl=-1;function Ke(t){return{current:t}}function Ht(t){0>Fl||(t.current=uo[Fl],uo[Fl]=null,Fl--)}function ot(t,e){Fl++,uo[Fl]=t.current,t.current=e}var Ze=Ke(null),Ei=Ke(null),Za=Ke(null),Ku=Ke(null);function Ju(t,e){switch(ot(Za,e),ot(Ei,t),ot(Ze,null),e.nodeType){case 9:case 11:t=(t=e.documentElement)&&(t=t.namespaceURI)?sh(t):0;break;default:if(t=e.tagName,e=e.namespaceURI)e=sh(e),t=Wy(e,t);else switch(t){case"svg":t=1;break;case"math":t=2;break;default:t=0}}Ht(Ze),ot(Ze,t)}function yn(){Ht(Ze),Ht(Ei),Ht(Za)}function co(t){t.memoizedState!==null&&ot(Ku,t);var e=Ze.current,a=Wy(e,t.type);e!==a&&(ot(Ei,t),ot(Ze,a))}function ku(t){Ei.current===t&&(Ht(Ze),Ht(Ei)),Ku.current===t&&(Ht(Ku),Ri._currentValue=bl)}var Es,ar;function yl(t){if(Es===void 0)try{throw Error()}catch(a){var e=a.stack.trim().match(/\n( *(at )?)/);Es=e&&e[1]||"",ar=-1<a.stack.indexOf(`
     at`)?" (<anonymous>)":-1<a.stack.indexOf("@")?"@unknown:0:0":""}return`
@@ -567,10 +619,15 @@ function t0() {
         bcol: e.id + "_battery_repairs",
         ccol: e.id + "_charger_repairs",
       },
-      l = e.tpl === "lko";
+      l = e.tpl === "lko",
+      gone = !!(e.off || e.del),
+      no = [...(e.hid || []), ...(e.rm || [])],
+      nm = e.nm || {};
     ((E[a.b] = {
-      title: "Battery Repair",
-      t0: "Battery Repair",
+      title: nm.b || "Battery Repair",
+      t0: nm.b || "Battery Repair",
+      ct: nm.b,
+      off: gone || no.includes("b"),
       col: a.bcol,
       stat: "repairStatus",
       fields: Ff.batt.map((n) => [...n]),
@@ -579,8 +636,10 @@ function t0() {
       ic: "\u{1F50B}",
     }),
       (E[a.c] = {
-        title: l ? "Charger Repair" : "Charger / BSS Repair",
-        t0: l ? "Charger Repair" : "Charger / BSS Repair",
+        title: nm.c || (l ? "Charger Repair" : "Charger / BSS Repair"),
+        t0: nm.c || (l ? "Charger Repair" : "Charger / BSS Repair"),
+        ct: nm.c,
+        off: gone || no.includes("c"),
         col: a.ccol,
         stat: "repairStatus",
         fields: (l ? Ff.lko : Ff.blr).map((n) => [...n]),
@@ -588,12 +647,12 @@ function t0() {
         loc: e.id,
         ic: "\u26A1",
       }),
-      (e.mods = [a.b, a.c]), cxSecMods(e));
+      (e.all = [a.b, a.c]), (e.mods = gone ? [] : e.all.filter((v) => !E[v].off)), cxSecMods(e));
   }
-  let t = new Set(W.flatMap((e) => e.mods.concat((e.secs || []).filter((s) => s.off).map((s) => e.id + "_s_" + s.id))));
+  let t = new Set(W.flatMap((e) => e.all.concat((e.secs || []).map((s) => e.id + "_s_" + s.id))));
   for (let e of Object.keys(E)) t.has(e) || delete E[e];
   for (let e in E)
-    ((E[e].title = V.mod[e] || Ne.mod[e] || E[e].t0),
+    ((E[e].title = E[e].ct || V.mod[e] || Ne.mod[e] || E[e].t0),
       U[e] ||
         ((U[e] = { rows: [], cur: null, more: !1, loaded: !1 }),
         (Vn[e] = Pv()),
@@ -618,7 +677,7 @@ function e0(t) {
       : n &&
         e.set(a.id, { id: a.id, name: n, menu: i, ic: "\u{1F4CD}", tpl: a.tpl === "blr" ? "blr" : "lko" });
   }),
-    (Array.isArray(t) ? t : []).forEach((a) => { let l = a && e.get(a.id); l && (l.secs = cxSecs(a.secs)); }), (W = [...e.values()].map((a) => ({ ...a, mods: [] }))),
+    (Array.isArray(t) ? t : []).forEach((a) => { let l = a && e.get(a.id); l && Object.assign(l, { secs: cxSecs(a.secs), off: !!a.off, del: !!a.del, hid: cxBC(a.hid), rm: cxBC(a.rm), nm: cxNm(a.nm) }); }), (W = [...e.values()].map((a) => ({ ...a, mods: [] }))),
     t0());
 }
 function Zc(t) {
@@ -727,7 +786,7 @@ function ql() {
 }
 function Wc() {
   document.title = V.app;
-  for (let t in E) E[t].title = V.mod[t] || Ne.mod[t] || E[t].t0;
+  for (let t in E) E[t].title = E[t].ct || V.mod[t] || Ne.mod[t] || E[t].t0;
   (f0.forEach((t, e) => {
     V.steps[e] && ((t.t = V.steps[e].t), (t.d = V.steps[e].d));
   }),
@@ -1195,40 +1254,9 @@ function b1() {
     )
     .join("")}</div>
   <div class="who" style="margin:0;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><span>Now editing: <b>${n.ic} ${h}</b></span><button class="gry" data-a="rs">\u21BA Reset this section to shared defaults</button></div></div>
- <div class="sec"><h2>\u{1F53D} Dropdown Manager \u2014 ${h}</h2><p class="note">Add, rename or delete options of any dropdown for this section only. Existing entries keep their saved value. For Electrical Parts use the format <b>Part \u2014 Sub Part</b> (e.g. MOSFET 60R080P7 \u2014 Q1, Q2).</p>
-  ${za(a)
-    .filter((m) => (m[2] === "sel" || m[2] === "multi") && m[0] !== "repairLocation")
-    .map(
-      (
-        m,
-      ) => `<div style="margin-bottom:16px"><label>${A(m[1])} ${i[m[0]] ? '<span class="badge" style="text-transform:none;background:#dcfce7;color:#166534">edited for this location</span>' : '<span class="badge" style="text-transform:none">default</span>'}</label><div style="margin-top:6px">${
-        Ie(a, m[0])
-          .map(
-            (d, y) =>
-              `<span class="chip">${A(d)}<button data-a="oe" data-f="${m[0]}" data-i="${y}" title="Rename">\u270E</button><button class="x" data-a="od" data-f="${m[0]}" data-i="${y}" title="Delete">\xD7</button></span>`,
-          )
-          .join("") || "<small style='color:var(--mut)'>No options</small>"
-      }</div>
-  <div class="row" style="margin:6px 0 0"><input id="no_${m[0]}" placeholder="New option\u2026"><button data-a="oa" data-i="${m[0]}">Add</button></div></div>`,
-    )
-    .join("")}</div>
- <div class="sec"><h2>\u2795 Custom Columns \u2014 ${h}</h2><p class="note">Add extra columns to the entry form and table of this section. Deleting a column hides it; stored data is not erased. New dropdown columns get their options in the Dropdown Manager above.</p>
-  <div>${
-    Ii(a)
-      .map(
-        (m, d) =>
-          `<span class="chip">${A(m.label)} (${A(m.type)})<button data-a="cr" data-i="${d}" title="Rename">\u270E</button><button class="x" data-a="cd" data-i="${d}">\xD7</button></span>`,
-      )
-      .join("") || "<small style='color:var(--mut)'>No custom columns</small>"
-  }</div>
-  <div class="row" style="margin-top:10px"><input id="cn" placeholder="Column name"><select id="ct"><option value="text">Text</option><option value="date">Date</option><option value="dropdown">Dropdown</option></select><button data-a="ca">Add Column</button></div></div>
- <div class="sec"><h2>\u{1F441} Show / Hide Columns \u2014 ${h}</h2><p class="note">Hide a built-in column to remove it from this section's entry form, table, filters and analysis. Saved data is not deleted and you can show the column again any time. \u{1F512} = required column, cannot be hidden.</p>
-  <div>${l0(a)
-    .map(
-      (m) =>
-        `<span class="chip" style="${u.includes(m[0]) ? "opacity:.55" : ""}">${A(m[1])}${s.has(m[0]) ? " \u{1F512}" : `<button data-a="hf" data-i="${m[0]}">${u.includes(m[0]) ? "Show" : "Hide"}</button>`}</span>`,
-    )
-    .join("")}</div></div>
+ <div class="sec"><h2>\u{1F53D} Dropdown Manager \u2014 ${h}</h2><p class="note">Add, rename, hide or delete options of any dropdown for this section only. Existing entries keep their saved value. For Electrical Parts use the format <b>Part \u2014 Sub Part</b> (e.g. MOSFET 60R080P7 \u2014 Q1, Q2).</p>
+  ${cxDropMgr(a)}</div>
+ ${cxColMgr(a, h)}
  ${t ? S1() + (We() ? A1() + F1() : "") : ""}`;
 }
 function S1() {
@@ -1279,8 +1307,8 @@ async function zv(t, e, a) {
   return n;
 }
 function E1() {
-  return `<div class="sec"><h2>\u{1F4CD} Locations / Service Centers</h2><p class="note">Every location gets its own Battery Repair and Charger Repair (separate data, dashboard and menu). Add a new location, then rename it any time with \u270E. Default locations cannot be removed. Removing a custom location only hides it - its saved data is kept in the database.</p>
- <div>${W.map((t, e) => `<span class="chip">${t.ic} ${A(t.menu)} <small style="color:var(--mut)">(${t.tpl === "lko" ? "Lucknow-style forms" : "Bangalore-style forms"})</small><button data-a="lr" data-i="${e}" title="Rename">\u270E</button>${t.sys ? "" : `<button class="x" data-a="ld" data-i="${e}" title="Remove">\xD7</button>`}</span>`).join("")}</div>
+  return `<div class="sec"><h2>\u{1F4CD} Locations / Service Centers</h2><p class="note">Every location gets its own Battery Repair and Charger Repair (separate data, dashboard and menu). Add a new location, then rename it any time with \u270E. Har location par \u270E Edit, Hide aur Delete hai; delete ki hui location Recycle Bin se wapas aa sakti hai aur data safe rehta hai.</p>
+ ${cxLocUi()}
  <div class="row" style="margin-top:10px"><input id="ln" placeholder="New location name (e.g. Pune Service Center)"><select id="lt"><option value="lko">Same as Lucknow / Ghaziabad (parts form)</option><option value="blr">Same as Bangalore (BSS charger form)</option></select><button data-a="la">Add Location</button></div>${cxSecUi()}</div>`;
 }
 function w1() {
@@ -1288,6 +1316,7 @@ function w1() {
 }
 function v0() {
   sd = !0;
+  CXVT = performance.now();
   let t = He.view;
   t &&
     (t.classList.remove("vin"),
@@ -1325,7 +1354,7 @@ function z() {
     ((t.innerHTML = T1()), (Wf = !0));
     return;
   }
-  (Wf && ((Wf = !1), v0()),
+  (Wf && ((Wf = !1), (sd = !0)),
     (t.innerHTML = {
       dash: L1,
       __m: () => y1(at),
@@ -1339,7 +1368,6 @@ function z() {
     at === "dash" && t.insertAdjacentHTML("afterbegin", uiHero()),
     _1(t),
     cxPaint(t),
-    uiCount(t),
     (CXFORCE = !1));
 }
 function Mv(t, e, a, l) {
@@ -1352,7 +1380,7 @@ function Mv(t, e, a, l) {
  <div class="g">${n
    .map(([c, s, f]) => {
      if (f === "sel") {
-       let h = Ie(t, c),
+       let h = cxOpts(t, c),
          m = [...h];
        return (
          u[c] && !m.includes(u[c]) && m.push(u[c]),
@@ -1360,14 +1388,14 @@ function Mv(t, e, a, l) {
        );
      }
      if (f === "multi") {
-       let h = Ie(t, c),
+       let h = cxOpts(t, c).filter((v) => !ki(v)),
          m = ta(u[c]),
          d = [...h];
        return (
          m.forEach((y) => {
            d.includes(y) || d.push(y);
          }),
-         `<div style="grid-column:1/-1"><label>${A(s)} <span class="msn" id="n_${c}">${m.length} selected</span></label><input class="msq" data-q="${c}" placeholder="Search\u2026" style="margin-bottom:6px"><div class="ms" id="f_${c}">${d.map((y) => `<label class="mi"><input type="checkbox" data-v="${A(y)}" ${m.includes(y) ? "checked" : ""}><span style="flex:1">${A(y)}</span><input type="number" class="pq ${m.includes(y) ? "" : "hide"}" min="1" step="1" value="${(u.partQty && u.partQty[y]) || 1}" title="Quantity used (deducted from inventory)" style="width:70px;height:32px;margin:0;padding:4px 6px"></label>`).join("") || "<small style='color:var(--mut)'>No options yet. Add them in Admin Settings.</small>"}</div></div>`
+         `<div style="grid-column:1/-1"><label>${A(s)} <span class="msn" id="n_${c}">${m.length} selected</span></label><input class="msq" data-q="${c}" placeholder="Search\u2026" style="margin-bottom:6px"><div class="ms" id="f_${c}">${d.map((y) => `<label class="mi"><input type="checkbox" data-v="${A(y)}" ${m.includes(y) ? "checked" : ""}><span style="flex:1">${A(y)}</span><input type="number" class="pq ${m.includes(y) ? "" : "hide"}" min="1" step="1" value="${(u.partQty && u.partQty[y]) || 1}" title="Quantity used (deducted from inventory)" style="width:70px;height:32px;margin:0;padding:4px 6px"></label>`).join("") || "<small style='color:var(--mut)'>No options yet. Add them in Admin Settings.</small>"}</div>${cxOtherOn(t, c) ? `<input id="f_${c}Add" placeholder="\u2795 Other (list me nahi hai) \u2014 yahan likhein, comma se alag">` : ""}</div>`
        );
      }
      return f === "area"
@@ -1405,7 +1433,7 @@ function Mv(t, e, a, l) {
         let m = N("#f_" + f);
         if (h === "multi") {
           let d = m ? [...m.querySelectorAll("input[type=checkbox]:checked")] : [];
-          ((c[f] = d.map((y) => y.dataset.v)),
+          ((c[f] = [...new Set([...d.map((y) => y.dataset.v), ...(N("#f_" + f + "Add")?.value || "").split(",").map((v) => v.trim()).filter(Boolean)])]),
             d.forEach((y) => {
               let S = Math.max(1, Math.floor(+y.closest(".mi").querySelector(".pq")?.value || 1));
               S > 1 && (s[y.dataset.v] = S);
@@ -1452,7 +1480,7 @@ async function td(t, e) {
     try {
       (await Ue(
         $t(H(O, "config", "locations"), {
-          list: t.map((a) => ({ id: a.id, name: a.name, menu: a.menu, ic: a.ic, tpl: a.tpl, secs: cxSecs(a.secs) })),
+          list: t.map((a) => ({ id: a.id, name: a.name, menu: a.menu, ic: a.ic, tpl: a.tpl, secs: cxSecs(a.secs), off: !!a.off, del: !!a.del, hid: cxBC(a.hid), rm: cxBC(a.rm), nm: cxNm(a.nm) })),
         }),
       ),
         e0(t),
@@ -1516,9 +1544,9 @@ function $1(t) {
     "cat",
     "Type",
     [
-      ["", "Battery + Charger"],
+      ["", "All sections"],
       ["battery", "Battery only"],
-      ["charger", "Charger only"], ["other", "Other sections only"],
+      ["charger", "Charger only"], ...cxTypeOpts(t),
     ],
     X.cat,
   )}${e(
@@ -2767,13 +2795,7 @@ var Ub,
       (hd = (t) => (Array.isArray(lt.custom["H_" + t]) ? lt.custom["H_" + t] : [])),
       (a0 = (t, e) => V.fl?.[je(t)]?.[e[0]] || V.fl?.[E[t].cfg || t]?.[e[0]] || e[1]),
       (l0 = (t) => E[t].fields.map((e) => [e[0], a0(t, e), ...e.slice(2)])),
-      (za = (t) => {
-        let e = hd(t);
-        return [
-          ...l0(t).filter((a) => !e.includes(a[0])),
-          ...Ii(t).map((a) => [a.key, a.label, a.type === "dropdown" ? "sel" : a.type, []]),
-        ];
-      }),
+      (za = (t) => cxCols(t).filter((c) => !c.hid && !c.del).map((c) => c.f)),
       (Ie = (t, e) => {
         if (e === "repairLocation") return t1();
         let a = lt.opts[je(t)]?.[e];
@@ -2837,9 +2859,9 @@ var Ub,
       }),
       (Ot = (t, e) => !!_ && !!E[t] && (vt() || (rl(_).cols[E[t].col] || []).includes(e))),
       (i0 = (t) => vt() || (!!_ && rl(_).locs.includes(t))),
-      (Ma = () => W.filter((t) => vt() || (!!_ && t.mods.some((e) => Ot(e, "v"))))),
+      (Ma = () => W.filter((t) => !t.off && !t.del && (vt() || (!!_ && t.mods.some((e) => Ot(e, "v")))))),
       (Oa = (t, e) => vt() || (!!_ && (rl(_).inv[t] || []).includes(e))),
-      (as = () => W.filter((t) => Oa(t.id, "v"))),
+      (as = () => W.filter((t) => !t.off && !t.del && Oa(t.id, "v"))),
       (md = () => vt() || (!!_ && rl(_).flags.includes("log"))),
       (kc = (t) => vt() || (!!_ && rl(_).setKeys.includes("L_" + t))),
       (u0 = () => vt() || (!!_ && rl(_).setKeys.length > 0)),
@@ -3008,26 +3030,27 @@ var Ub,
           _t({ boot: { state: "booting", msg: "Loading your workspace\u2026" } }),
           await l,
           (Rt = yd() || Rt),
-          Promise.all([
-            Fc(!1, !0),
-            vt()
-              ? dl(Pe(O, "users")).then((i) => {
-                  Kt = i.docs.map((u) => ({ id: u.id, ...u.data() }));
-                })
-              : null,
-          ])
-            .then(() => {
-              _ && z();
-            })
-            .catch(() => {}),
           ce(""),
-          _t({ boot: { state: "in", msg: "" } }),
+          _t({ boot: { state: "in", cover: !0, msg: "Loading your data\u2026" } }),
           F("Signed in"),
           Na("dash"),
           i1(),
-          us().then(() => {
-            (at === "dash" || at === "inv") && z();
-          }),
+          cxUncover([
+            Promise.all([
+              Fc(!1, !0),
+              vt()
+                ? dl(Pe(O, "users")).then((i) => {
+                    Kt = i.docs.map((u) => ({ id: u.id, ...u.data() }));
+                  })
+                : null,
+            ]).then(() => {
+              _ && z();
+            }),
+            us().then(() => {
+              (at === "dash" || at === "inv") && z();
+            }),
+            cxDashLoad(!1),
+          ]),
           (nd = 0));
       } catch (e) {
         console.error(e);
@@ -3572,6 +3595,7 @@ var Ub,
           if (!n || !n.trim() || n.trim() === l[t]) return;
           let i = l[t];
           ((l[t] = n.trim()), If(x, a, l, i + " \u2192 " + l[t]));
+          if (cxHidOpt(x, a).includes(i)) await cxFieldSet({ ["X_" + x]: { [a]: cxHidOpt(x, a).map((v) => (v === i ? l[t] : v)) } }, "renamed hidden option");
         },
         od: async (t, e) => {
           let a = e.dataset.f,
@@ -3635,7 +3659,7 @@ var Ub,
             let t = je(x);
             if (
               (await $t(H(O, "config", "options"), { [t]: Ul() }, { merge: !0 }),
-              await $t(H(O, "config", "fields"), { [t]: Ul(), ["H_" + x]: Ul() }, { merge: !0 }),
+              await $t(H(O, "config", "fields"), { [t]: Ul(), ["H_" + x]: Ul(), ["D_" + x]: Ul(), ["O_" + x]: Ul(), ["N_" + x]: Ul(), ["X_" + x]: Ul() }, { merge: !0 }),
               vt() && V.fl && V.fl[t])
             ) {
               (await $t(H(O, "config", "branding"), { fl: { [t]: Ul() } }, { merge: !0 }), delete V.fl[t]);
@@ -3645,7 +3669,7 @@ var Ub,
             }
             (delete lt.opts[t],
               delete lt.custom[t],
-              delete lt.custom["H_" + x],
+              delete lt.custom["H_" + x], delete lt.custom["D_" + x], delete lt.custom["O_" + x], delete lt.custom["N_" + x], delete lt.custom["X_" + x],
               z(),
               R("Section reset to shared defaults"),
               F("Reset section setup", gt(x)));
@@ -3665,7 +3689,7 @@ var Ub,
           .toUpperCase();
         return a ? a.slice(0, e) : "(no serial)";
       }),
-      (z1 = (t) => (E[t].sec ? "other" : cxCat(t))),
+      (z1 = (t) => cxTy(t)),
       (C1 = (t) => (cu(t) ? "f" : es(t) ? "o" : "p")),
       (M1 = (t) => (t >= 70 ? "lo" : t >= 40 ? "mid" : "hi")),
       (Me = (t) => {
@@ -3706,7 +3730,7 @@ var Ub,
             .map(a)
             .join(","),
         );
-        for (let n of ["battery", "charger", "other"]) {
+        for (let n of cxTyKeys(t)) {
           let i = new Map();
           (t
             .filter((u) => u.cat === n)
@@ -3719,7 +3743,7 @@ var Ub,
                 let s = Me(c);
                 l.push(
                   [
-                    n,
+                    cxTyLabel(n),
                     u,
                     s.n,
                     s.o,
@@ -4290,6 +4314,7 @@ function Db() {
     l = (pt.shell && pt.shell.app) || "Service Center";
   return (0, w.jsx)("div", {
     id: "splash",
+    className: pt.boot.fade ? "sp-out" : "",
     role: "status",
     "aria-live": "polite",
     children: (0, w.jsxs)("div", {
@@ -4460,6 +4485,7 @@ function Cb() {
 function Mb() {
   let t = (0, Et.useCallback)((e) => {
     ((He.view = e),
+      e && cxWatchView(e),
       e &&
         (["onclick", "onchange", "oninput", "onkeydown"].forEach((a) => {
           e[a] = (l) => {
@@ -4665,7 +4691,7 @@ function Ev() {
   let t = pt.boot.state;
   return (0, w.jsxs)(w.Fragment, {
     children: [
-      (t === "loading" || t === "booting") && (0, w.jsx)(Db, {}),
+      (t === "loading" || t === "booting" || (t === "in" && pt.boot.cover)) && (0, w.jsx)(Db, {}),
       t === "out" && (0, w.jsx)(Cb, {}),
       t === "in" && (0, w.jsx)(Nb, {}),
       (0, w.jsx)("div", { id: "modal", className: "hide" }),
@@ -4753,25 +4779,6 @@ function uiHero() {
     g = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
   return `<div class="hero"><div><h2>${g}, ${A(_.name)} \u{1F44B}</h2><p>${A(new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}</p></div></div>`;
 }
-function uiCount(root) {
-  if (!root.classList.contains("vin") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  root.querySelectorAll(".c h2").forEach((el) => {
-    let n = el.firstChild,
-      txt = el.textContent.trim();
-    if (el.childNodes.length !== 1 || n.nodeType !== 3 || !/^\d{1,7}$/.test(txt)) return;
-    let end = +txt,
-      t0 = performance.now();
-    n.nodeValue = "0";
-    let step = (now) => {
-      let p = Math.min(1, Math.max(0, (now - t0) / 500));
-      n.nodeValue = String(Math.round(end * (1 - Math.pow(1 - p, 3))));
-      p < 1 && el.isConnected && requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-    setTimeout(() => (n.nodeValue = txt), 700);
-  });
-}
-
 /* ================= CX data engine =================
    - First load of a section reads every entry once (complete, exact data - no 200-entry limit).
    - The data is then kept in this browser (IndexedDB, per user). Next time only NEW / CHANGED entries are read.
@@ -5164,7 +5171,7 @@ function cxBar(c, W, H, T) {
     T0 = 12;
     let slot0 = (W - L - Rg) / Math.max(1, n);
     rot = maxLw + 8 > slot0;
-    B = rot ? Math.min(70, maxLw * 0.64 + 14) : 26;
+    B = rot ? Math.min(100, maxLw * 0.71 + 16) : 26;
   }
   let pw = Math.max(10, W - L - Rg),
     ph = Math.max(10, H - T0 - B),
@@ -5224,7 +5231,7 @@ function cxBar(c, W, H, T) {
           g.rotate(-Math.PI / 4);
           g.textAlign = "right";
           g.textBaseline = "middle";
-          g.fillText(lab[i], 0, 0);
+          g.fillText(cxTrunc(g, lab[i], (B - 16) * 1.4), 0, 0);
           g.restore();
         } else {
           g.textAlign = "center";
@@ -5359,7 +5366,7 @@ function cxLine(c, W, H, T) {
           g.rotate(-Math.PI / 4);
           g.textAlign = "right";
           g.textBaseline = "middle";
-          g.fillText(lab[i], 0, 0);
+          g.fillText(cxTrunc(g, lab[i], (B - 16) * 1.4), 0, 0);
           g.restore();
         } else {
           g.textAlign = "center";
@@ -5920,7 +5927,7 @@ function cxLocDash() {
     body = "";
   for (let k in avail) avail[k] = k === "dup" ? avail[k] && cxCan("dup") : avail[k] && cxCan("ds_" + k);
   if (!mods.length)
-    body = '<div class="sec cxempty">Choose at least one of <b>Battery</b> / <b>Charger</b> in the selector below.</div>';
+    body = '<div class="sec cxempty">Choose at least one section in the selector below.</div>';
   else if (loading) body = cxLoadingBox() + T1();
   else {
     let fn = { kpi: cxSecKpi, status: cxSecStatus, trend: cxSecTrend, daily: cxSecDaily, issues: cxSecIssues, users: cxSecUsers, col: cxSecCol, parts: cxSecParts, pdi: cxSecPdi, tat: cxSecTat, log: cxSecLog, dup: (q) => cxSecDup(q.mods.flatMap((t) => q.rows[t].map((p) => ({ p, k: t, loc: E[t].loc, cat: cxCat(t), sr: O1(p) })))) };
@@ -6232,12 +6239,14 @@ function cxInit2() {
 /*CRM-SECTIONS-PATCH*/
 var CXB = new WeakMap();
 function cxBlob(i) { let b = CXB.get(i); if (b && b[0] === i.updatedAt) return b[1]; let s = JSON.stringify(i).toLowerCase(); CXB.set(i, [i.updatedAt, s]); return s; }
-function cxSecs(a) { return (Array.isArray(a) ? a : []).filter((s) => s && /^[a-z0-9]{2,12}$/.test(s.id || "") && String(s.name || "").trim()).map((s) => ({ id: s.id, name: String(s.name).trim().slice(0, 60), ic: String(s.ic || "\u{1F4CB}").slice(0, 4), tpl: ["batt", "blr", "lko", "oth"].includes(s.tpl) ? s.tpl : "oth", off: !!s.off })); }
+function cxSecs(a) { return (Array.isArray(a) ? a : []).filter((s) => s && /^[a-z0-9]{2,12}$/.test(s.id || "") && String(s.name || "").trim()).map((s) => ({ id: s.id, name: String(s.name).trim().slice(0, 60), ic: String(s.ic || "\u{1F4CB}").slice(0, 4), tpl: ["batt", "blr", "lko", "oth"].includes(s.tpl) ? s.tpl : "oth", off: !!s.off, del: !!s.del })); }
+function cxBC(a) { return (Array.isArray(a) ? a : []).filter((v) => v === "b" || v === "c"); }
+function cxNm(o) { let r = {}; for (let k of ["b", "c"]) o && typeof o[k] == "string" && o[k].trim() && (r[k] = o[k].trim().slice(0, 60)); return r; }
 function cxSecMods(e) {
   (e.secs || []).forEach((s) => {
     let id = e.id + "_s_" + s.id;
-    E[id] = { title: s.name, t0: s.name, col: e.id + "_" + s.id + "_repairs", stat: "repairStatus", fields: (Ff[s.tpl] || Ff.oth).map((n) => [...n]), cfg: { batt: "battery", blr: "charger", lko: "lucknow" }[s.tpl], loc: e.id, ic: s.ic || "\u{1F4CB}", sec: s.id, tpl: s.tpl, off: !!s.off };
-    s.off || e.mods.push(id);
+    E[id] = { title: s.name, t0: s.name, col: e.id + "_" + s.id + "_repairs", stat: "repairStatus", fields: (Ff[s.tpl] || Ff.oth).map((n) => [...n]), cfg: { batt: "battery", blr: "charger", lko: "lucknow" }[s.tpl], loc: e.id, ic: s.ic || "\u{1F4CB}", sec: s.id, tpl: s.tpl, off: !!(s.off || e.off || e.del) };
+    E[id].off || e.mods.push(id);
   });
 }
 function cxCat(t) { return E[t].tpl === "oth" ? "other" : Iv(t) ? "battery" : "charger"; }
@@ -6298,12 +6307,6 @@ function cxSecHandlers() {
     xsd: (k) => flag(k, true),
     xsr: (k) => flag(k, false),
   };
-}
-function cxSecUi() {
-  let T = { batt: "like Battery", blr: "like Charger / BSS", lko: "like Charger + parts", oth: "Other" },
-    rows = W.filter((l) => (l.secs || []).length).map((l) => `<div style="margin:8px 0"><b>${l.ic} ${A(l.menu)}</b><div style="margin-top:4px">${l.secs.map((x) => `<span class="chip" style="${x.off ? "opacity:.55" : ""}">${A(x.ic)} ${A(x.name)} <small style="color:var(--mut)">(${T[x.tpl]}${x.off ? ", removed" : ""})</small>${x.off ? `<button data-a="xsr" data-i="${l.id}|${x.id}">Restore</button>` : `<button data-a="xse" data-i="${l.id}|${x.id}" title="Rename / icon">\u270E</button><button class="x" data-a="xsd" data-i="${l.id}|${x.id}" title="Remove">\xD7</button>`}</span>`).join("")}</div></div>`).join("");
-  return `<h3 class="sh">\u2795 Extra sections (more than Battery &amp; Charger)</h3><p class="note">Add as many sections as you need to any location (for example Scooter, Motor, Controller). Choose which columns the new section should have: same as Battery, same as Charger, or <b>Other</b> with your own column names. Later you can add / rename / hide columns and dropdown options in <b>Admin Settings \u2192 Edit Location Setup</b>. Removing a section only hides it; its entries are kept.</p>${rows}
- <div class="row" style="margin-top:10px"><select id="xl">${W.map((l) => `<option value="${A(l.id)}">${A(l.menu)}</option>`).join("")}</select><input id="xn" placeholder="Section name (e.g. Scooter Repair)"><select id="xt"><option value="oth">Other \u2014 my own columns</option><option value="batt">Same columns as Battery Repair</option><option value="blr">Same columns as Charger / BSS Repair</option><option value="lko">Same columns as Lucknow Charger (with parts)</option></select><input id="xc" placeholder="Column names, comma separated (for Other)"><button data-a="xsa">Add Section</button></div>`;
 }
 function cxBadge(st, done, total) {
   let el = document.getElementById("cxbadge");
@@ -6424,7 +6427,6 @@ function cxSync(t, force) {
       else { u.err = true; J(e); }
     } finally {
       cxBusy(-1); st.busy = null; cxBadge();
-      if (firstLoad && U[t].cx) cxAnim();
       z();
     }
   })();
@@ -6448,7 +6450,7 @@ var CXEDIT = "", CXLT = 0, CXLQ = 0;
 async function cxDupFind(t, serial, date, selfId) {
   let key = y0(t);
   serial = String(serial || "").trim();
-  if (!key || !serial || !E[t] || cxCat(t) === "other") return null;
+  if (!key || !serial || !E[t]) return null;
   let ns = cxNs(serial), map = new Map();
   U[t].rows.forEach((r) => { if (r.id !== selfId && cxNs(r[key]) === ns) map.set(r.id, r); });
   try {
@@ -6457,7 +6459,7 @@ async function cxDupFind(t, serial, date, selfId) {
       s.docs.forEach((d) => { if (d.id !== selfId) map.set(d.id, { id: d.id, ...d.data() }); });
     }
   } catch (e) {}
-  let gap = cxGapDays(t),
+  let gap = cxDupFree(t) ? 0 : cxGapDays(t),
     list = [...map.values()].map((r) => ({ r, d: eu(r), diff: cxDd(date, eu(r)) }));
   list.sort((a, b) => a.diff - b.diff);
   return { gap, hit: list.find((x) => x.diff < gap) || null, count: list.length, last: list.length ? list.map((x) => x.d).sort().pop() : "" };
@@ -6488,7 +6490,7 @@ async function cxDupGuard(t, e, a, l) {
   let m = "";
   try {
     let key = y0(t);
-    if (!key || !E[t] || cxCat(t) === "other") return;
+    if (!key || !E[t]) return;
     let sr = String(a[key] || "").trim();
     if (!sr) return;
     let date = a.entryDate || eu(a);
@@ -6503,7 +6505,7 @@ function cxDupLive() {
     let m = N("#modal");
     if (!m || m.classList.contains("hide")) return;
     let t = Fe();
-    if (!E[t] || cxCat(t) === "other") return;
+    if (!E[t]) return;
     let key = y0(t), el = key && N("#f_" + key);
     if (!el) return;
     let sr = el.value.trim();
@@ -6544,22 +6546,24 @@ document.addEventListener("click", (e) => {
 async function cxGapSave(map, msg) {
   if (!vt()) return;
   try {
-    await Ue($t(H(O, "config", "meta"), { dupGap: map }, { merge: !0 }));
-    lt.meta = { ...(lt.meta || {}), dupGap: { ...((lt.meta || {}).dupGap || {}), ...map } };
+    let free = {}, gap = {};
+    for (let k in map) { free[k] = map[k] < 0; if (map[k] >= 0) gap[k] = map[k]; }
+    await Ue($t(H(O, "config", "meta"), { dupGap: gap, dupFree: free }, { merge: !0 }));
+    lt.meta = { ...(lt.meta || {}), dupGap: { ...((lt.meta || {}).dupGap || {}), ...gap }, dupFree: { ...((lt.meta || {}).dupFree || {}), ...free } };
     R("Duplicate rule saved");
     F("Changed duplicate serial rule", msg);
     z();
   } catch (e) { J(e); }
 }
 function cxSetExtra() {
-  let opt = (v) => CXGAPS.map((g) => `<option value="${g[0]}" ${+v === g[0] ? "selected" : ""}>${g[1]}</option>`).join("");
+  let opt = (v) => [[-1, "Hamesha allowed"], ...CXGAPS].map((g) => `<option value="${g[0]}" ${+v === g[0] ? "selected" : ""}>${g[1]}</option>`).join("");
   let blocks = W.map((l) => {
-    let ms = l.mods.filter((m) => E[m] && cxCat(m) !== "other");
+    let ms = l.mods.filter((m) => E[m] && (y0(m) || cxCat(m) !== "other"));
     if (!ms.length) return "";
-    return `<div class="who" style="margin-bottom:10px"><b>${l.ic} ${A(l.menu)}</b><div class="fgrid" style="margin-top:8px">${ms.map((m) => `<div><label>${E[m].ic} ${A(E[m].title)}</label><select data-cxgap="${A(m)}">${opt(cxGapRaw(m))}</select></div>`).join("")}</div></div>`;
+    return `<div class="who" style="margin-bottom:10px"><b>${l.ic} ${A(l.menu)}</b><div class="fgrid" style="margin-top:8px">${ms.map((m) => `<div><label>${E[m].ic} ${A(E[m].title)}</label><select data-cxgap="${A(m)}">${opt(cxDupFree(m) ? -1 : cxGapRaw(m))}</select></div>`).join("")}</div></div>`;
   }).join("");
   return `<div class="sec"><h2>\u{1F501} Duplicate serial rule \u2014 per location &amp; section</h2>
-  <p class="note">For every Battery and Charger section choose after how long the <b>same serial number</b> may be entered again. The same serial can <b>never</b> be added twice on the same day. Example: "After 1 week" blocks a repeat for 6 days. A warning appears while typing the serial and saving is blocked. Applies to everyone, including Admins.</p>
+  <p class="note">For every section choose after how long the <b>same serial number</b> may be entered again. The same serial cannot be added twice on the same day unless "Hamesha allowed" is selected (Slave Card / Harness / Connector sections are allowed by default). Example: "After 1 week" blocks a repeat for 6 days. A warning appears while typing the serial and saving is blocked. Applies to everyone, including Admins.</p>
   <div class="row"><label style="margin:0">Apply one rule to every location</label><select id="cxgapall" style="max-width:240px">${opt(0)}</select><button data-a="cxgapall">Apply to all</button></div>${blocks}</div>`;
 }
 
@@ -6805,7 +6809,7 @@ function cxAchStats(L) {
 }
 function cxAchCard(it, can) {
   let c = cxAc(it.cat || "Other");
-  return `<div class="ach-card${it.big ? " big" : ""}" style="--c:${c[1]}"><div class="ach-h"><span class="ach-ic">${c[0]}</span><div><b>${it.big ? "\u2B50 " : ""}${A(it.title)}</b><small>${A(it.date)} \xB7 ${A(it.cat || "Other")}</small></div></div>${it.num ? `<div class="ach-n">${A(it.num)} <span>${A(it.unit || "")}</span></div>` : ""}${it.desc ? `<p>${A(it.desc)}</p>` : ""}<div class="ach-f"><small>${it.auto ? "Auto milestone from entries" : "Added by " + A(it.createdByName || "\u2014")}</small>${can && !it.auto ? `<span><button class="gry" data-a="achedit" data-i="${A(it.id)}" title="Edit">\u270E</button><button class="red" data-a="achdel" data-i="${A(it.id)}" title="Delete">\u{1F5D1}</button></span>` : ""}</div></div>`;
+  return `<div class="ach-card${it.big ? " big" : ""}" style="--c:${c[1]}"><div class="ach-h"><span class="ach-ic">${c[0]}</span><div><b>${it.big ? "\u2B50 " : ""}${A(it.title)}</b><small>${A(it.date)} \xB7 ${A(it.cat || "Other")}</small></div></div>${it.num ? `<div class="ach-n">${A(it.num)} <span>${A(it.unit || "")}</span></div>` : ""}${it.desc ? `<p>${A(it.desc)}</p>` : ""}<div class="ach-f"><small>${it.auto ? "Auto milestone from entries" : "Added by " + A(it.createdByName || "\u2014")}</small>${can && !it.auto ? `<span><button class="gry" data-a="achedit" data-i="${A(it.id)}" title="Edit">\u270E</button><button class="gry" data-a="achhide" data-i="${A(it.id)}" title="Hide">\u{1F648}</button><button class="red" data-a="achdel" data-i="${A(it.id)}" title="Delete">\u{1F5D1}</button></span>` : ""}</div></div>`;
 }
 function cxAchTree(items, can, start) {
   let desc = [...items].sort((a, b) => cmpA(b, a)), html = "", yr = "";
@@ -6825,7 +6829,7 @@ function cxAchWall(items, can) {
   let desc = [...items].sort((a, b) => cmpA(b, a));
   return `<div class="sec"><h2>\u{1F3C6} Trophy wall</h2><div class="ach-wall">${desc.map((it) => {
     let c = cxAc(it.cat || "Other");
-    return `<div class="ach-tr" style="--c:${c[1]}">${it.big ? '<span class="star">\u2B50</span>' : ""}<div class="tic">${c[0]}</div><b>${A(it.title)}</b>${it.num ? `<div class="tn">${A(it.num)} <small>${A(it.unit || "")}</small></div>` : ""}<small>${A(it.date)} \xB7 ${A(it.cat || "Other")}</small>${it.desc ? `<p>${A(it.desc)}</p>` : ""}<div class="ach-f"><small>${it.auto ? "Auto milestone" : A(it.createdByName || "")}</small>${can && !it.auto ? `<span><button data-a="achedit" data-i="${A(it.id)}">\u270E</button><button data-a="achdel" data-i="${A(it.id)}">\u{1F5D1}</button></span>` : ""}</div></div>`;
+    return `<div class="ach-tr" style="--c:${c[1]}">${it.big ? '<span class="star">\u2B50</span>' : ""}<div class="tic">${c[0]}</div><b>${A(it.title)}</b>${it.num ? `<div class="tn">${A(it.num)} <small>${A(it.unit || "")}</small></div>` : ""}<small>${A(it.date)} \xB7 ${A(it.cat || "Other")}</small>${it.desc ? `<p>${A(it.desc)}</p>` : ""}<div class="ach-f"><small>${it.auto ? "Auto milestone" : A(it.createdByName || "")}</small>${can && !it.auto ? `<span><button data-a="achedit" data-i="${A(it.id)}">\u270E</button><button data-a="achhide" data-i="${A(it.id)}" title="Hide">\u{1F648}</button><button data-a="achdel" data-i="${A(it.id)}">\u{1F5D1}</button></span>` : ""}</div></div>`;
   }).join("")}</div></div>`;
 }
 function cxMonthsBetween(a, b) {
@@ -6965,7 +6969,7 @@ function cxInit3() {
     xfgo: () => cxXferOpen(CXXS),
     cxgapall: async () => {
       let v = +(N("#cxgapall") || {}).value || 0, m = {};
-      W.forEach((l) => l.mods.forEach((x) => { if (E[x] && cxCat(x) !== "other") m[x] = v; }));
+      W.forEach((l) => l.mods.forEach((x) => { if (E[x] && cxCat(x) !== "other" && !cxIsSlave(x)) m[x] = v; }));
       await cxGapSave(m, "all locations -> " + v + " days");
     },
     achloc: (i) => { CXA.loc = i; CXA.cat = ""; z(); },
@@ -7859,17 +7863,18 @@ function cxBkRecord(t, v, other) {
     let raw = String(v[k] == null ? "" : v[k]).trim();
     if (raw && k !== first && k !== "repairLocation") filled = true;
     if (type === "multi") {
-      let opts = Ie(t, k);
+      let opts = cxOpts(t, k).filter((v) => !ki(v));
       c[k] = [];
       raw.split(";").map((s) => s.trim()).filter(Boolean).forEach((p) => {
         let n = 1, hit = opts.find((o) => cxBkN(o) === cxBkN(p)), m;
         if (!hit && (m = p.match(/^(.*?)\s*[x\u00d7*]\s*(\d+)$/i))) { n = +m[2] || 1; hit = opts.find((o) => cxBkN(o) === cxBkN(m[1])); }
+        if (!hit && cxOtherOn(t, k)) hit = p;
         if (!hit) return bad.push(label + ': "' + p + '" list me nahi hai');
         c[k].includes(hit) || c[k].push(hit);
         if (n > 1) qty[hit] = n;
       });
     } else if (type === "sel") {
-      let opts = Ie(t, k), extra = "", m = raw.match(/^([^:]+):\s*(.+)$/);
+      let opts = cxOpts(t, k), extra = "", m = raw.match(/^([^:]+):\s*(.+)$/);
       let hit = opts.find((o) => cxBkN(o) === cxBkN(raw));
       if (!hit && m && (hit = opts.find((o) => ki(o) && cxBkN(o) === cxBkN(m[1])))) extra = m[2];
       if (raw && opts.length && !hit) bad.push(label + ': "' + raw + '" dropdown me nahi hai');
@@ -7890,7 +7895,7 @@ function cxBkRecord(t, v, other) {
 function cxBkInput(t, f, val, attr) {
   let [k, , type] = f, a = `${attr} data-k="${A(k)}" style="margin:0;min-width:130px"`;
   if (type === "sel") {
-    let o = [...Ie(t, k)];
+    let o = [...cxOpts(t, k)];
     val && !o.includes(val) && o.push(val);
     return `<select ${a}><option value="">\u2014</option>${o.map((x) => `<option ${x === val ? "selected" : ""}>${A(x)}</option>`).join("")}</select>`;
   }
@@ -7924,7 +7929,7 @@ function cxBkCommon() {
 async function cxBkTemplate() {
   let t = CXBK.t, fields = za(t), X = await Ed(), wb = X.utils.book_new();
   X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([fields.map((f) => f[1])]), "Entries");
-  let lists = fields.filter((f) => f[2] === "sel" || f[2] === "multi").map((f) => [f[1], ...Ie(t, f[0])]);
+  let lists = fields.filter((f) => f[2] === "sel" || f[2] === "multi").map((f) => [f[1], ...cxOpts(t, f[0])]);
   if (lists.length) {
     let n = Math.max(...lists.map((l) => l.length));
     X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(Array.from({ length: n }, (x, i) => lists.map((l) => l[i] || ""))), "Dropdown values");
@@ -7967,7 +7972,7 @@ async function cxBkSave() {
   if (recs.some((x) => x.r.err)) { cxBkDraw(); return R("Laal wali rows theek karein. Abhi kuch save nahi hua."); }
   let sk = cxBkSerialKey(t), sr = sk ? recs.map((x) => cxNs(x.data[sk])).filter(Boolean) : [],
     rep = [...new Set(sr.filter((s, i) => sr.indexOf(s) !== i))];
-  if (rep.length && cxCat(t) === "other" && !(await ie("Serial number repeat ho rahe hain: " + rep.slice(0, 5).join(", ") + ". Phir bhi save karein?"))) return;
+  if (rep.length && cxCat(t) === "other" && !cxDupFree(t) && !(await ie("Serial number repeat ho rahe hain: " + rep.slice(0, 5).join(", ") + ". Phir bhi save karein?"))) return;
   if (!(await ie(recs.length + " alag-alag entries \"" + gt(t) + "\" me save karein?"))) return;
   S.busy = true;
   let modal = N("#modal"), lock = [...modal.querySelectorAll("button,input,select,textarea")];
@@ -8187,7 +8192,7 @@ cxOverall = function () {
     loading = mods.some((g) => !U[g].cx && !U[g].err),
     app = CXV.app.all,
     types = cxTyList(mods),
-    on = types.filter((k) => !CXOT[k] && (!X.cat || X.cat === (k.startsWith("o_") ? "other" : k))),
+    on = types.filter((k) => !CXOT[k] && (!X.cat || X.cat === k)),
     n = loading ? [] : od().filter((x) => on.includes(cxTy(x.k))),
     s = ls.filter((g) => !X.loc || X.loc === g.id),
     all = Me(n),
@@ -8337,6 +8342,445 @@ cxXferOpen = function (keys) {
     _i();
     Object.assign(ge, { cxwrong: cxWrongOpen, cxdtype: (k) => { CXDTYPE = k || ""; z(); }, pd: cxSeries });
   };
+}
+
+/* =================== v4 (29-Dec): column manager, edit/hide/delete everywhere, extra options,
+   slave card repeats, achievement levels, smooth startup and animations =================== */
+/* clean up the key saved by the earlier AI page, which no longer exists */
+try { localStorage.removeItem("cx_ai_key"); } catch (e) {}
+
+/* ---------- duplicate serial: slave card / harness / connector sections may always repeat ---------- */
+function cxIsSlave(t) { return !!E[t] && /slave|harness|connector/i.test(E[t].title || ""); }
+function cxDupFree(t) { let m = (lt.meta || {}).dupFree || {}; return m[t] !== void 0 ? !!m[t] : cxIsSlave(t) || (!!E[t] && E[t].tpl === "oth"); }
+/* section types: Battery, Charger and one type per extra section name (e.g. Slave Card of every location together) */
+function cxTyLabel(k) { let t = W.flatMap((l) => l.mods).find((m) => E[m] && cxTy(m) === k); return k === "battery" ? "Battery" : k === "charger" ? "Charger" : t ? E[t].title : k; }
+function cxTyKeys(rows) { let r = { battery: 0, charger: 1 }; return [...new Set(rows.map((x) => x.cat))].sort((a, b) => (r[a] ?? 2) - (r[b] ?? 2)); }
+function cxTypeOpts(locs) { let mods = locs.flatMap((l) => l.mods).filter((m) => E[m] && Ot(m, "v")); return cxTyList(mods).filter((k) => k !== "battery" && k !== "charger").map((k) => [k, cxTyName(k, mods) + " only"]); }
+
+/* ---------- columns ---------- */
+function cxArr(k) { let v = lt.custom[k]; return Array.isArray(v) ? v : []; }
+function cxCols(t) {
+  let hid = cxArr("H_" + t), del = cxArr("D_" + t), ord = cxArr("O_" + t),
+    all = [
+      ...l0(t).map((f) => ({ key: f[0], f, custom: false })),
+      ...Ii(t).map((a) => ({ key: a.key, f: [a.key, a.label, a.type === "dropdown" ? "sel" : a.type, []], custom: true })),
+    ];
+  if (ord.length) {
+    let pos = (k) => { let i = ord.indexOf(k); return i < 0 ? 1e6 : i; };
+    all = all.map((c, i) => [c, i]).sort((a, b) => pos(a[0].key) - pos(b[0].key) || a[1] - b[1]).map((x) => x[0]);
+  }
+  all.forEach((c) => { c.hid = hid.includes(c.key); c.del = del.includes(c.key); });
+  return all;
+}
+
+/* ---------- dropdown options: hidden ones + "Other (Specify)" ---------- */
+function cxOtherOn(t, k) {
+  if (k === "repairLocation") return false;
+  let m = lt.custom["N_" + t];
+  return m && m[k] !== void 0 ? !!m[k] : k !== E[t].stat && k !== "pdiStatus";
+}
+function cxHidOpt(t, k) { let m = lt.custom["X_" + t]; return m && Array.isArray(m[k]) ? m[k] : []; }
+function cxOpts(t, k) {
+  if (k === "repairLocation") return Ie(t, k);
+  let h = cxHidOpt(t, k), o = Ie(t, k).filter((x) => !h.includes(x));
+  if (cxOtherOn(t, k) && !o.some(ki)) o = [...o, "Other (Specify)"];
+  return o;
+}
+
+var CXTYPES = { text: "Text", number: "Number", date: "Date", "datetime-local": "Date & time", sel: "Dropdown", multi: "Multi-select", area: "Long text" };
+
+function cxColMgr(t, title) {
+  let cols = cxCols(t), live = cols.filter((c) => !c.del), bin = cols.filter((c) => c.del), adm = vt();
+  return `<div class="sec" id="cxcolmgr"><h2>\u{1F9E9} Column Manager \u2014 ${title}</h2>
+  <p class="note">Har column par <b>\u270E Edit</b> (naam badlein), <b>\u{1F648} Hide</b> aur <b>\u{1F5D1} Delete</b>. \u25B2\u25BC se order badlein. Delete kiya hua column neeche Recycle Bin me jata hai; purana saved data database me safe rehta hai.</p>
+  <div class="cm-list">${live.map((c, i) => `<div class="cm-row${c.hid ? " off" : ""}">
+    <span class="cm-ord"><button class="gry" data-a="cmup" data-i="${A(c.key)}" title="Move up" ${i ? "" : "disabled"}>\u25B2</button><button class="gry" data-a="cmdn" data-i="${A(c.key)}" title="Move down" ${i < live.length - 1 ? "" : "disabled"}>\u25BC</button></span>
+    <span class="cm-n"><b>${A(c.f[1])}</b><small>${CXTYPES[c.f[2]] || "Text"}${c.custom ? " \xB7 custom" : ""}${c.hid ? " \xB7 hidden" : ""}</small></span>
+    <span class="cm-act">${adm || c.custom ? `<button class="gry" data-a="cmed" data-i="${A(c.key)}">\u270E Edit</button>` : ""}<button class="gry" data-a="cmh" data-i="${A(c.key)}">${c.hid ? "\u{1F441} Show" : "\u{1F648} Hide"}</button><button class="red" data-a="cmdel" data-i="${A(c.key)}">\u{1F5D1} Delete</button></span></div>`).join("") || '<p class="note">Koi column nahi.</p>'}</div>
+  <h3 class="sh">\u2795 Naya column jodein</h3>
+  <div class="row"><input id="cn" placeholder="Column name"><select id="ct">${Object.entries(CXTYPES).map(([v, n]) => `<option value="${v === "sel" ? "dropdown" : v}">${n}</option>`).join("")}</select><input id="cnopt" placeholder="Dropdown options, comma se alag (optional)"><button data-a="ca">Add Column</button></div>
+  ${bin.length ? `<h3 class="sh">\u{1F5D1} Recycle Bin</h3><div>${bin.map((c) => `<span class="chip off">${A(c.f[1])}<button data-a="cmres" data-i="${A(c.key)}">\u21BA Restore</button>${c.custom ? `<button class="x" data-a="cmx" data-i="${A(c.key)}">Delete forever</button>` : ""}</span>`).join("")}</div>` : ""}</div>`;
+}
+
+function cxDropMgr(t) {
+  return za(t).filter((m) => (m[2] === "sel" || m[2] === "multi") && m[0] !== "repairLocation").map((m) => {
+    let k = m[0], hid = cxHidOpt(t, k), edited = (lt.opts[je(t)] || {})[k];
+    return `<div style="margin-bottom:16px"><label>${A(m[1])} ${edited ? '<span class="badge" style="text-transform:none">edited for this location</span>' : '<span class="badge" style="text-transform:none">default</span>'}</label><div style="margin-top:6px">${
+      Ie(t, k).map((d, y) => `<span class="chip${hid.includes(d) ? " off" : ""}">${A(d)}<button data-a="oe" data-f="${A(k)}" data-i="${y}" title="Rename">\u270E</button><button data-a="oh" data-f="${A(k)}" data-i="${y}" title="${hid.includes(d) ? "Show in form" : "Hide from form"}">${hid.includes(d) ? "\u{1F441}" : "\u{1F648}"}</button><button class="x" data-a="od" data-f="${A(k)}" data-i="${y}" title="Delete">\xD7</button></span>`).join("") || "<small style='color:var(--mut)'>No options</small>"
+    }<button class="gry cm-oth" data-a="ot" data-i="${A(k)}">"Other (Specify)" option: <b>${cxOtherOn(t, k) ? "ON" : "OFF"}</b></button></div>
+  <div class="row" style="margin:6px 0 0"><input id="no_${A(k)}" placeholder="New option\u2026"><button data-a="oa" data-i="${A(k)}">Add</button></div></div>`;
+  }).join("");
+}
+
+async function cxFieldSet(patch, msg) {
+  await $t(H(O, "config", "fields"), patch, { merge: !0 });
+  for (let k in patch) {
+    let v = patch[k];
+    lt.custom[k] = v && typeof v === "object" && !Array.isArray(v) ? { ...(lt.custom[k] || {}), ...v } : v;
+  }
+  z();
+  F("Updated columns", gt(x) + " (" + msg + ")");
+}
+function cxLive() { return cxCols(x).filter((c) => !c.del); }
+function cxColName(k) { let c = cxCols(x).find((c) => c.key === k); return c ? c.f[1] : k; }
+
+function cxColHandlers() {
+  let move = async (k, d) => {
+    let keys = cxLive().map((c) => c.key), i = keys.indexOf(k), j = i + d;
+    if (i < 0 || j < 0 || j >= keys.length) return;
+    [keys[i], keys[j]] = [keys[j], keys[i]];
+    await cxFieldSet({ ["O_" + x]: keys }, "reordered");
+  };
+  let h = {
+    cmup: (k) => move(k, -1),
+    cmdn: (k) => move(k, 1),
+    cmh: async (k) => {
+      let a = [...cxArr("H_" + x)], i = a.indexOf(k);
+      i >= 0 ? a.splice(i, 1) : a.push(k);
+      await cxFieldSet({ ["H_" + x]: a }, (i >= 0 ? "shown " : "hidden ") + cxColName(k));
+    },
+    cmdel: async (k) => {
+      let core = k === E[x].fields[0][0] || k === E[x].stat || k === y0(x),
+        warn = core ? "\n\nDhyan dein: ye main column hai (date / status / serial). Delete karne par nayi entries me ye nahi bharega, to dashboard, search aur repeat-serial ka hisaab us par nahi chalega." : "";
+      if (!(await ie('Delete column "' + cxColName(k) + '"?\nRecycle Bin se wapas la sakte hain. Saved data delete nahi hoga.' + warn))) return;
+      await cxFieldSet({ ["D_" + x]: [...new Set([...cxArr("D_" + x), k])] }, "deleted " + cxColName(k));
+    },
+    cmres: async (k) => {
+      await cxFieldSet({ ["D_" + x]: cxArr("D_" + x).filter((v) => v !== k), ["H_" + x]: cxArr("H_" + x).filter((v) => v !== k) }, "restored " + cxColName(k));
+    },
+    cmx: async (k) => {
+      let name = cxColName(k);
+      if (!(await ie('Delete column "' + name + '" FOREVER? Ye Recycle Bin se bhi hat jayega.'))) return;
+      await Pf(x, Ii(x).filter((a) => a.key !== k), "deleted forever " + name);
+      await cxFieldSet({ ["D_" + x]: cxArr("D_" + x).filter((v) => v !== k), ["H_" + x]: cxArr("H_" + x).filter((v) => v !== k) }, "removed " + name);
+    },
+    cmed: async (k) => {
+      let c = cxCols(x).find((c) => c.key === k);
+      if (!c || (!c.custom && !vt())) return;
+      let nm = await wa(c.custom ? "Column ka naya naam:" : "Column ka naya naam (khali chhodein to default naam):", c.f[1]);
+      if (nm === null) return;
+      nm = nm.trim().slice(0, 60);
+      if (c.custom) {
+        if (!nm || nm === c.f[1]) return;
+        return Pf(x, Ii(x).map((a) => (a.key === k ? { ...a, label: nm } : a)), "renamed " + c.f[1] + " \u2192 " + nm);
+      }
+      let L = je(x);
+      await $t(H(O, "config", "branding"), { fl: { [L]: { [k]: nm || Ul() } } }, { merge: !0 });
+      let cur = { ...((V.fl || {})[L] || {}) };
+      nm ? (cur[k] = nm) : delete cur[k];
+      V.fl = { ...(V.fl || {}), [L]: cur };
+      try { localStorage.removeItem("brand"); } catch (e) {}
+      z();
+      F("Renamed column", gt(x) + " (" + c.f[1] + " \u2192 " + (nm || "default") + ")");
+    },
+    oh: async (i, el) => {
+      let f = el.dataset.f, v = Ie(x, f)[+i], a = [...cxHidOpt(x, f)], j = a.indexOf(v);
+      j >= 0 ? a.splice(j, 1) : a.push(v);
+      await cxFieldSet({ ["X_" + x]: { [f]: a } }, (j >= 0 ? "shown option " : "hidden option ") + v);
+    },
+    ot: async (f) => {
+      let on = !cxOtherOn(x, f);
+      await cxFieldSet({ ["N_" + x]: { [f]: on } }, "Other option " + (on ? "ON" : "OFF") + " for " + cxColName(f));
+    },
+  };
+  for (let k in h) {
+    let fn = h[k];
+    ge[k] = async (...a) => {
+      if (!kc(x)) return R("You do not have access to edit this section.");
+      try { await fn(...a); } catch (e) { J(e); }
+    };
+  }
+  ge.ca = async () => {
+    if (!kc(x)) return R("You do not have access to edit this section.");
+    let name = N("#cn").value.trim().slice(0, 60), type = N("#ct").value,
+      opts = [...new Set((N("#cnopt").value || "").split(",").map((s) => s.trim()).filter(Boolean))];
+    if (!name) return R("Enter a column name.");
+    if (cxCols(x).some((c) => !c.del && c.f[1].toLowerCase() === name.toLowerCase())) return R("Is naam ka column pehle se hai.");
+    let key = "x_" + name.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24) + "_" + Math.random().toString(36).slice(2, 5), sect = x;
+    await Pf(sect, [...Ii(sect), { key, label: name, type }], "added " + name);
+    if (opts.length && (type === "dropdown" || type === "multi")) await If(sect, key, opts, "options of " + name);
+  };
+}
+
+/* ---------- sections & locations: edit / hide / delete + recycle bin ---------- */
+function cxLocOff(l) { return !!(l.off || l.del); }
+function cxFixSel() {
+  if (!_) return;
+  if (E[Rt]?.off) Rt = yd() || Rt;
+  if (E[x]?.off) x = yd() || x;
+  if (E[at]?.off) at = "dash";
+}
+function cxBtns(edit, hide, del, key, hidden) {
+  return `<button data-a="${edit}" data-i="${key}" title="Edit name">\u270E</button><button data-a="${hide}" data-i="${key}" title="${hidden ? "Show" : "Hide"}">${hidden ? "\u{1F441} Show" : "\u{1F648} Hide"}</button><button class="x" data-a="${del}" data-i="${key}" title="Delete">\u{1F5D1}</button>`;
+}
+function cxLocUi() {
+  let live = W.map((t, i) => [t, i]).filter(([t]) => !t.del), bin = W.map((t, i) => [t, i]).filter(([t]) => t.del);
+  return `<div>${live.map(([t, i]) => `<span class="chip${t.off ? " off" : ""}">${t.ic} ${A(t.menu)}${t.off ? ' <small style="color:var(--mut)">(hidden)</small>' : ""}${cxBtns("lr", "lh", "ld", i, t.off)}</span>`).join("")}</div>
+  ${bin.length ? `<h3 class="sh">\u{1F5D1} Deleted locations</h3><div>${bin.map(([t, i]) => `<span class="chip off">${t.ic} ${A(t.menu)}<button data-a="lres" data-i="${i}">\u21BA Restore</button>${t.sys ? "" : `<button class="x" data-a="lx" data-i="${i}">Delete forever</button>`}</span>`).join("")}</div>` : ""}`;
+}
+function cxSecUi() {
+  let bin = [],
+    rows = W.filter((l) => !l.del).map((l) => {
+      let hid = l.hid || [], rm = l.rm || [], chips = "";
+      [["b", l.id], ["c", l.id]].forEach(([k]) => {
+        let id = (l.all || [])[k === "b" ? 0 : 1];
+        if (!E[id]) return;
+        if (rm.includes(k)) return bin.push(`<span class="chip off">${A(l.menu)} \u203A ${A(E[id].title)}<button data-a="xbr" data-i="${l.id}|${k}">\u21BA Restore</button></span>`);
+        chips += `<span class="chip${hid.includes(k) ? " off" : ""}">${E[id].ic} ${A(E[id].title)}${hid.includes(k) ? ' <small style="color:var(--mut)">(hidden)</small>' : ""}${cxBtns("xbe", "xbh", "xbd", l.id + "|" + k, hid.includes(k))}</span>`;
+      });
+      (l.secs || []).forEach((s) => {
+        let key = l.id + "|" + s.id;
+        if (s.del) return bin.push(`<span class="chip off">${A(l.menu)} \u203A ${A(s.ic)} ${A(s.name)}<button data-a="xsr" data-i="${key}">\u21BA Restore</button><button class="x" data-a="xsx" data-i="${key}">Delete forever</button></span>`);
+        chips += `<span class="chip${s.off ? " off" : ""}">${A(s.ic)} ${A(s.name)}${s.off ? ' <small style="color:var(--mut)">(hidden)</small>' : ""}${cxBtns("xse", s.off ? "xsr" : "xsh", "xsd", key, s.off)}</span>`;
+      });
+      return `<div style="margin:8px 0"><b>${l.ic} ${A(l.menu)}</b><div style="margin-top:4px">${chips}</div></div>`;
+    }).join("");
+  return `<h3 class="sh">\u{1F4C2} Sections (Battery, Charger aur extra)</h3><p class="note">Har section par <b>\u270E Edit</b>, <b>\u{1F648} Hide</b> aur <b>\u{1F5D1} Delete</b>. Delete kiya section Recycle Bin me jata hai; uski entries database me safe rehti hain. Columns aur dropdown <b>Edit Location Setup</b> me badlein.</p>${rows}
+  ${bin.length ? `<h3 class="sh">\u{1F5D1} Recycle Bin (sections)</h3><div>${bin.join("")}</div>` : ""}
+  <div class="row" style="margin-top:10px"><select id="xl">${W.filter((l) => !cxLocOff(l)).map((l) => `<option value="${A(l.id)}">${A(l.menu)}</option>`).join("")}</select><input id="xn" placeholder="Section name (e.g. Scooter Repair)"><select id="xt"><option value="oth">Apne columns (khud likhein)</option><option value="batt">Same columns as Battery Repair</option><option value="blr">Same columns as Charger / BSS Repair</option><option value="lko">Same columns as Lucknow Charger (with parts)</option></select><input id="xc" placeholder="Column names, comma se alag (apne columns ke liye)"><button data-a="xsa">Add Section</button></div>`;
+}
+function cxLocHandlers() {
+  let secEdit = (key, fn, msg) => {
+    let [l, s] = key.split("|");
+    return cxSecOp((n) => {
+      let L = n.find((v) => v.id === l);
+      if (!L) return false;
+      return fn(L, s);
+    }, msg);
+  };
+  let secFlag = (patch, word) => (key) => secEdit(key, (L, s) => { let q = (L.secs || []).find((v) => v.id === s); if (!q) return false; Object.assign(q, patch); }, word + " a section");
+  let locSet = (i, patch, word) => {
+    let n = W.map((l) => ({ ...l }));
+    Object.assign(n[i], patch);
+    if (!n.some((l) => !cxLocOff(l))) return R("Kam se kam ek location dikhni chahiye.");
+    return td(n, word + " location " + W[i].menu);
+  };
+  let builtin = (key, hidAdd, rmAdd, word) => secEdit(key, (L, k) => {
+    let h = new Set(L.hid || []), r = new Set(L.rm || []);
+    hidAdd ? h.add(k) : h.delete(k);
+    rmAdd ? r.add(k) : r.delete(k);
+    L.hid = [...h];
+    L.rm = [...r];
+  }, word + " a section");
+  let h = {
+    lh: (i) => locSet(+i, { off: !W[i].off }, W[i].off ? "shown" : "hidden"),
+    ld: async (i) => {
+      if (!(await ie('Delete location "' + W[i].menu + '"?\nRecycle Bin se wapas la sakte hain. Data database me safe rahega.'))) return;
+      await locSet(+i, { del: true }, "deleted");
+    },
+    lres: (i) => locSet(+i, { del: false, off: false }, "restored"),
+    lx: async (i) => {
+      if (W[i].sys || !(await ie('Delete location "' + W[i].menu + '" FOREVER from the list?'))) return;
+      await td(W.filter((v, j) => j !== +i), "deleted forever " + W[i].menu);
+    },
+    xsh: secFlag({ off: true }, "hid"),
+    xsr: secFlag({ off: false, del: false }, "restored"),
+    xsd: async (key) => {
+      if (!(await ie("Delete this section?\nRecycle Bin se wapas la sakte hain. Entries database me safe rahengi."))) return;
+      await secFlag({ off: true, del: true }, "deleted")(key);
+    },
+    xsx: async (key) => {
+      if (!(await ie("Delete this section FOREVER from the list? Iski entries database me rahengi, par CRM me dobara nahi dikhengi."))) return;
+      await secEdit(key, (L, s) => { L.secs = (L.secs || []).filter((v) => v.id !== s); }, "deleted a section forever");
+    },
+    xbh: (key) => { let [l, k] = key.split("|"), L = W.find((v) => v.id === l); let on = !(L.hid || []).includes(k); return builtin(key, on, false, on ? "hid" : "showed"); },
+    xbd: async (key) => {
+      if (!(await ie("Delete this section?\nRecycle Bin se wapas la sakte hain. Entries database me safe rahengi."))) return;
+      await builtin(key, false, true, "deleted");
+    },
+    xbr: (key) => builtin(key, false, false, "restored"),
+    xbe: async (key) => {
+      let [l, k] = key.split("|"), L = W.find((v) => v.id === l), id = L && (L.all || [])[k === "b" ? 0 : 1];
+      if (!E[id]) return;
+      let nm = await wa("Section ka naya naam (khali chhodein to default):", E[id].title);
+      if (nm === null) return;
+      await secEdit(key, (q, kk) => { q.nm = { ...(q.nm || {}) }; nm.trim() ? (q.nm[kk] = nm.trim().slice(0, 60)) : delete q.nm[kk]; }, "renamed a section");
+    },
+  };
+  for (let k in h) {
+    let fn = h[k];
+    ge[k] = async (...a) => {
+      if (!vt()) return;
+      try { await fn(...a); } catch (e) { J(e); }
+    };
+  }
+}
+
+/* ---------- achievements: level, badges, champions ---------- */
+function cxAchRows(L) { return L.mods.filter((m) => Ot(m, "v")).flatMap((m) => cxWinRows(m)); }
+function cxStreak(days) {
+  let best = 0, run = 0, prev = 0;
+  for (let d of [...days].sort()) {
+    let t = Date.parse(d);
+    run = Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1;
+    prev = t;
+    best = Math.max(best, run);
+  }
+  return best;
+}
+function cxAchExtra(L) {
+  let stt = cxAchStats(L);
+  if (!stt.ready) return "";
+  let rows = cxAchRows(L), total = rows.length, steps = [100, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000],
+    next = steps.find((n) => n > total) || total || 1, prev = [...steps].reverse().find((n) => n <= total) || 0,
+    pct = Math.min(100, Math.round(((total - prev) / Math.max(1, next - prev)) * 100)),
+    days = new Set(rows.map(eu)), streak = cxStreak(days), from30 = cxDay(Date.now() - 30 * 864e5),
+    last = rows.filter((r) => eu(r) >= from30), eff = last.length ? (last.filter(es).length / last.length) * 100 : 0,
+    badges = [
+      ["\u{1F949}", "100 repairs", total >= 100], ["\u{1F948}", "500 repairs", total >= 500], ["\u{1F947}", "1,000 repairs", total >= 1000],
+      ["\u{1F48E}", "5,000 repairs", total >= 5000], ["\u{1F451}", "10,000 repairs", total >= 10000],
+      ["\u26A1", "80%+ efficiency (30 din, 20+ entries)", last.length >= 20 && eff >= 80], ["\u{1F680}", "90%+ efficiency (30 din, 20+ entries)", last.length >= 20 && eff >= 90],
+      ["\u{1F525}", "7 din lagataar", streak >= 7], ["\u{1F30B}", "30 din lagataar", streak >= 30],
+      ["\u{1F4C5}", "50 active days", days.size >= 50], ["\u{1F3DB}\uFE0F", "200 active days", days.size >= 200],
+    ],
+    month = Ll().slice(0, 7), who = {};
+  rows.filter((r) => eu(r).startsWith(month)).forEach((r) => {
+    let w = (who[r.createdByName || "\u2014"] ||= { n: 0, o: 0 });
+    w.n++;
+    es(r) && w.o++;
+  });
+  let top = Object.entries(who).sort((a, b) => b[1].n - a[1].n).slice(0, 5), max = top[0]?.[1].n || 1;
+  return `<div class="g2c"><div class="sec ach-lv"><h2>\u{1F3AF} Agla target</h2><div class="ach-lvb"><div class="ring" style="--p:${pct}"><b>${pct}%</b></div><div><div class="ach-big">${total.toLocaleString()} <small>/ ${next.toLocaleString()} entries</small></div><p class="note">${Math.max(0, next - total).toLocaleString()} aur entries par naya milestone \xB7 sabse lambi streak ${streak} din</p></div></div>
+  <div class="ach-bdg">${badges.map((b) => `<span class="bdg${b[2] ? " on" : ""}" title="${b[2] ? "Unlocked" : "Locked"}"><i>${b[2] ? b[0] : "\u{1F512}"}</i>${b[1]}</span>`).join("")}</div></div>
+  <div class="sec"><h2>\u{1F31F} Is mahine ke champions</h2>${top.map(([n, v], i) => `<div class="champ"><span>${["\u{1F947}", "\u{1F948}", "\u{1F949}"][i] || i + 1}</span><b>${A(n)}</b><div class="bar"><i style="width:${(v.n / max) * 100}%"></i></div><small>${v.n} \xB7 ${K(v.o, v.n)}% resolved</small></div>`).join("") || '<p class="note">Is mahine abhi koi entry nahi.</p>'}</div></div>`;
+}
+function cxConfetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let box = document.createElement("div"), col = ["#f59e0b", "#2563a8", "#16a34a", "#dc2626", "#7c3aed", "#06b6d4"];
+  box.className = "confetti";
+  for (let i = 0; i < 110; i++) {
+    let p = document.createElement("i");
+    p.style.cssText = `left:${Math.random() * 100}%;background:${col[i % 6]};animation-delay:${Math.random() * 0.5}s;animation-duration:${1.8 + Math.random() * 1.6}s`;
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 4200);
+}
+
+/* ---------- ripple on every button ---------- */
+document.addEventListener("pointerdown", (e) => {
+  let b = e.target.closest && e.target.closest("button,.side a");
+  if (!b || b.disabled || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let r = b.getBoundingClientRect(), s = document.createElement("span"), d = Math.max(r.width, r.height) * 2;
+  s.className = "rpl";
+  s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(s);
+  setTimeout(() => s.remove(), 600);
+});
+
+/* ---------- hooks ---------- */
+{
+  let _i = cxInit2;
+  cxInit2 = function () {
+    _i();
+    cxColHandlers();
+    cxLocHandlers();
+    Object.assign(ge, {
+      achhide: async (i) => {
+        if (!cxAchCan(CXA.loc)) return;
+        let it = (CXA.d[CXA.loc] || { rows: [] }).rows.find((r) => r.id === i);
+        if (!it) return;
+        try {
+          await Ue(sl(H(O, "achievements", i), { hidden: !it.hidden, updatedBy: _.uid, updatedByName: _.name, updatedAt: $e() }));
+          it.hidden = !it.hidden;
+          R(it.hidden ? "Achievement hidden" : "Achievement shown");
+          z();
+        } catch (e) { J(e); }
+      },
+    });
+  };
+  let _ach = cxAchHtml;
+  cxAchHtml = function (L, d) {
+    let hidden = d.rows.filter((r) => r.hidden),
+      html = _ach(L, { ...d, rows: d.rows.filter((r) => !r.hidden) });
+    html = html.replace('<div class="cards">', () => cxAchExtra(L) + '<div class="cards">');
+    if (hidden.length && cxAchCan(L.id))
+      html += `<div class="sec"><h2>\u{1F648} Hidden achievements</h2>${hidden.map((r) => `<span class="chip off">${A(r.title)}<button data-a="achhide" data-i="${A(r.id)}">\u{1F441} Show</button><button data-a="achedit" data-i="${A(r.id)}">\u270E</button><button class="x" data-a="achdel" data-i="${A(r.id)}">\u{1F5D1}</button></span>`).join("")}</div>`;
+    return html;
+  };
+  let _achR = cxAchRender, tried = {};
+  cxAchRender = function () {
+    _achR();
+    let L = cxAchLoc();
+    if (L && !tried[L.id] && CXA.d[L.id]?.loaded && !cxAchStats(L).ready) {
+      tried[L.id] = 1;
+      cxLoadMods(L.mods.filter((m) => Ot(m, "v")), false).then(() => at === "ach" && z()).catch(J);
+    }
+  };
+  let _form = cxAchForm;
+  cxAchForm = function (it) {
+    _form(it);
+    let btn = N("#achsave"), save = btn && btn.onclick;
+    if (btn && !it) btn.onclick = async () => { await save(); N("#modal").classList.contains("hide") && cxConfetti(); };
+  };
+  let _Hv = Hv;
+  /* parts in a hidden / deleted column must stay as they are (and must not be returned to inventory) */
+  Hv = async function (t, e, a, l, n) {
+    if (l) {
+      let vis = za(t).map((f) => f[0]), gone = ["mechParts", "elecParts", "component1", "component2"].filter((k) => !vis.includes(k) && l[k] !== void 0);
+      if (gone.length) {
+        n = { ...n };
+        let keep = {};
+        gone.forEach((k) => { n[k] = l[k]; ta(l[k]).forEach((p) => { l.partQty?.[p] && (keep[p] = l.partQty[p]); }); });
+        if (a.partQty) a.partQty = n.partQty = { ...keep, ...a.partQty };
+        else n.partQty = l.partQty;
+      }
+    }
+    return _Hv(t, e, a, l, n);
+  };
+  let _z = z;
+  z = function () {
+    cxFixSel();
+    return _z.apply(this, arguments);
+  };
+}
+
+/* ===== Smooth startup + flicker-free refresh ===== */
+var CXVT = -1e9, /* time at which the current page entrance animation started */
+  CX_ENTER = /^(cin|rin|grow|secin|ringin)$/;
+function cxWatchView(v) {
+  if (v.__cxmo || !window.MutationObserver) return;
+  v.__cxmo = new MutationObserver(() => cxSettle(v));
+  v.__cxmo.observe(v, { childList: true });
+}
+/* runs after every re-render, before the browser paints: nothing that is already on screen may start again from invisible */
+function cxSettle(v) {
+  let waiting = !!v.querySelector(".skel, .cxload"),
+    arrived = v.__wait && !waiting;
+  v.__wait = waiting;
+  /* placeholder -> real content is swapped in directly, without fading again */
+  if (arrived) v.classList.remove("vin");
+  if (!v.getAnimations) return;
+  let now = performance.now(),
+    live = v.classList.contains("vin");
+  v.getAnimations({ subtree: !0 }).forEach((a) => {
+    let n = a.animationName;
+    if (n === "flow" || n === "shine") a.currentTime = now;
+    else if (CX_ENTER.test(n)) {
+      if (live) a.currentTime = now - CXVT;
+      else a.finish();
+    }
+  });
+}
+/* keep the loading screen until the first page is complete, then fade it away (never longer than 7 seconds) */
+function cxUncover(waits) {
+  let done = !1,
+    covered = () => pt.boot.state === "in" && pt.boot.cover,
+    open = () => {
+      if (done) return;
+      done = !0;
+      if (!covered()) return;
+      z();
+      He.view && He.view.classList.remove("vin");
+      He.view && cxSettle(He.view);
+      setTimeout(() => {
+        if (!covered()) return;
+        _t({ boot: { ...pt.boot, fade: !0 } });
+        setTimeout(() => covered() && _t({ boot: { state: "in", msg: "" } }), 320);
+      }, 60);
+    };
+  Promise.allSettled(waits).then(open);
+  setTimeout(open, 7000);
 }
 
 </script>
