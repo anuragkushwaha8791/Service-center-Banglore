@@ -460,7 +460,7 @@ canvas[data-cx^="rp|"]{cursor:pointer}
  #cxprint img{max-width:100%}
 }
 
-html::after{content:"Version 29-Dec FINAL";position:fixed;right:8px;bottom:6px;z-index:999;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:4px 8px;border-radius:6px;pointer-events:none}
+html::after{content:"Ver 3.63";position:fixed;right:8px;bottom:6px;z-index:999;background:#16a34a;color:#fff;font:700 11px sans-serif;padding:4px 8px;border-radius:6px;pointer-events:none}
 @media print{html::after{display:none}}
 
 /* ===== v4: readable light mode (tabs, chips, segmented buttons were dark text on dark blue) ===== */
@@ -2120,7 +2120,7 @@ function F1() {
   return `<div class="sec"><h2>\u{1F5C3} Deleted entries archive (Owner only)</h2><p class="note">Every entry that anyone deletes is first copied here, word for word, and the copy can never be edited or removed. You can restore a deleted entry with one click.</p>
  ${
    xt.loaded
-     ? `<div class="tw"><table><thead><tr><th>Deleted on</th><th>Section</th><th>Serial / ID</th><th>Deleted by</th><th></th></tr></thead><tbody>${
+     ? `<div class="row" style="margin-bottom:10px"><button class="gry" data-a="arcload">\u21BB Refresh list</button></div><div class="tw"><table><thead><tr><th>Deleted on</th><th>Section</th><th>Serial / ID</th><th>Deleted by</th><th></th></tr></thead><tbody>${
          xt.rows
            .map((t, e) => {
              let a = Object.keys(E).find((l) => E[l].col === t._collection);
@@ -2812,7 +2812,7 @@ var Ub,
             l === "datetime-local" && (n = String(n).replace("T", " ")),
             n);
       }),
-      (n0 = (t) => (t === "user" ? "" : `<span class="badge ${t}">${t}</span>`)),
+      (n0 = (t) => (!t || t === "user" ? "" : `<span class="badge ${A(t)}">${A(t)}</span>`)),
       (Fe = () => (E[at] ? at : Rt)),
       (ea = (t) => (t < 15 ? 10 : 20)),
       (Hl = {}),
@@ -4155,6 +4155,7 @@ It will be ADDED to the current stock.`,
               _deletedBy: c,
               _deletedByName: s,
               _deletedAt: f,
+              _movedTo: mv,
               ...h
             } = e;
             (await Ue($t(l, { ...h, updatedAt: $e() })),
